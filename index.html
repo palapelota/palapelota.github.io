@@ -91,8 +91,64 @@ nav.bar{position:sticky;top:0;z-index:20;background:var(--surface);border-bottom
 /* ---------- screens ---------- */
 .screens-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 16px;margin:26px 0 6px}
 .screens-head h2{font-family:"Barlow Condensed",sans-serif;font-size:34px;margin:0;text-transform:uppercase;letter-spacing:.5px}
-.screens-head .hint{color:var(--muted);font-size:15px}
+.screens-head .hint{color:var(--muted);font-size:15px;flex:1 1 320px}
+/* Botón «Visión Monitores»: abre la vista flotante de los tres
+   partidos como monitores de un centro de seguridad. */
+.monitor-btn{margin-left:auto;align-self:center;display:inline-flex;align-items:center;justify-content:center;gap:10px;background:linear-gradient(120deg,var(--blue-deep) 0%,#002d62 100%);color:#fff;border:2px solid var(--blue);border-radius:999px;padding:9px 20px;min-height:46px;cursor:pointer;font-family:"Barlow Condensed",sans-serif;font-size:20px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;box-shadow:0 6px 16px rgba(0,45,98,.25)}
+.monitor-btn:hover{border-color:var(--accent)}
+.monitor-btn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.monitor-btn svg{width:23px;height:23px;flex:none}
+.rec-dot{width:10px;height:10px;border-radius:50%;background:#ff2b3a;flex:none;box-shadow:0 0 8px rgba(255,43,58,.85);animation:recBlink 1.2s steps(1) infinite}
+.monitor-btn .rec-dot{animation:none}
+@keyframes recBlink{0%,55%{opacity:1}56%,100%{opacity:.15}}
+@media (prefers-reduced-motion: reduce){.rec-dot{animation:none}}
 .screens{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:12px}
+
+/* ---------- Visión Monitores (vista flotante) ----------
+   Las mismas tres pantallas pasan a pantalla completa solo con
+   CSS, sin mover los reproductores en el DOM: mover un iframe lo
+   recargaría y se perdería el video y el audio ya activado. En
+   escritorio van dos monitores arriba y uno abajo centrado; en
+   móvil vertical, apilados. El tamaño se limita también por el
+   alto de la ventana para que los tres quepan sin desplazar. */
+.cam-label{display:none}
+.monitor-bar{display:none}
+body.monitor-mode{overflow:hidden}
+body.monitor-mode .screens{position:fixed;inset:0;z-index:90;margin:0;padding:calc(78px + env(safe-area-inset-top,0px)) 16px 18px;background:radial-gradient(120% 90% at 50% 0%,#0a2242 0%,#050f1f 55%,#02070f 100%);display:grid;gap:14px;justify-content:center;align-content:safe center;overflow:auto;grid-template-columns:repeat(2,minmax(0,min(calc((100vw - 46px)/2),calc((100dvh - 132px)*8/9))))}
+body.monitor-mode .screen{border:1px solid #1d3d63;border-radius:8px;background:#000;box-shadow:0 18px 40px rgba(0,0,0,.55)}
+body.monitor-mode .screen:first-child{grid-column:auto}
+body.monitor-mode .screens:has(> .screen:nth-child(3):last-child) > .screen:nth-child(3){grid-column:1/-1;justify-self:center;width:min(calc((100vw - 46px)/2),calc((100dvh - 132px)*8/9))}
+body.monitor-mode .screen-top,body.monitor-mode .scorebug,body.monitor-mode .gamecast-bar,body.monitor-mode .gamecast,body.monitor-mode .screen-foot,body.monitor-mode .screen-help,body.monitor-mode .screen-status{display:none}
+body.monitor-mode .cam-label{display:flex;align-items:center;gap:12px;position:absolute;top:0;left:0;right:0;z-index:4;padding:8px 12px;color:#fff;pointer-events:none;background:linear-gradient(to bottom,rgba(0,0,0,.72),rgba(0,0,0,0));font-family:"Barlow Condensed",sans-serif;font-size:19px;font-weight:700;letter-spacing:1px;text-transform:uppercase;text-shadow:0 1px 4px rgba(0,0,0,.8)}
+.cam-name{display:inline-flex;align-items:center;gap:8px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cam-clock{margin-left:auto;font-variant-numeric:tabular-nums;letter-spacing:1.5px;font-size:17px;flex:none}
+body.monitor-mode .monitor-bar{display:flex;align-items:center;gap:16px;position:fixed;top:0;left:0;right:0;z-index:95;padding:12px 18px;padding-top:max(12px,env(safe-area-inset-top,0px));color:#fff;background:linear-gradient(to bottom,rgba(2,7,15,.92),rgba(2,7,15,0));pointer-events:none}
+.monitor-bar-title{display:inline-flex;align-items:center;gap:10px;font-family:"Barlow Condensed",sans-serif;font-size:26px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;line-height:1;white-space:nowrap}
+.monitor-bar-sub{font-family:"Barlow",sans-serif;font-size:14px;font-weight:500;letter-spacing:0;text-transform:none;color:#9fb6d0}
+.monitor-bar-right{margin-left:auto;display:flex;align-items:center;gap:16px}
+.monitor-clock{font-variant-numeric:tabular-nums;font-size:18px;letter-spacing:2px;color:#dbe7f5;white-space:nowrap}
+.monitor-close{pointer-events:auto;flex:none;white-space:nowrap;background:var(--red);color:#fff;border:0;border-radius:999px;padding:9px 20px;min-height:44px;cursor:pointer;font-family:"Barlow Condensed",sans-serif;font-size:19px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;box-shadow:0 6px 16px rgba(0,0,0,.4)}
+.monitor-close:hover{background:#a30e20}
+.monitor-close:focus-visible{outline:3px solid #fff;outline-offset:2px}
+@media (max-width:700px) and (orientation:portrait){
+  body.monitor-mode .screens{padding:calc(72px + env(safe-area-inset-top,0px)) 12px 14px;gap:10px;grid-template-columns:minmax(0,min(calc(100vw - 24px),calc((100dvh - 150px)*16/27)))}
+  body.monitor-mode .screens:has(> .screen:nth-child(3):last-child) > .screen:nth-child(3){grid-column:auto;justify-self:stretch;width:auto}
+  body.monitor-mode .cam-label{font-size:14px;letter-spacing:.3px;padding:7px 10px;gap:8px}
+  .cam-name{gap:6px}
+  .cam-clock{font-size:13px;letter-spacing:1px}
+}
+@media (max-width:680px){
+  .monitor-btn{flex:1 1 100%;margin-left:0}
+  body.monitor-mode .monitor-bar{gap:10px;padding-left:12px;padding-right:12px}
+  .monitor-bar-sub,.monitor-clock{display:none}
+  .monitor-bar-title{font-size:19px;letter-spacing:1px;gap:8px}
+  .monitor-close{padding:8px 16px;font-size:18px}
+}
+@media (max-height:520px) and (orientation:landscape){
+  body.monitor-mode .screens{padding-top:calc(62px + env(safe-area-inset-top,0px));padding-bottom:10px;grid-template-columns:repeat(2,minmax(0,min(calc((100vw - 46px)/2),calc((100dvh - 104px)*8/9))))}
+  body.monitor-mode .screens:has(> .screen:nth-child(3):last-child) > .screen:nth-child(3){width:min(calc((100vw - 46px)/2),calc((100dvh - 104px)*8/9))}
+  .monitor-bar-title{font-size:21px}
+}
 .screen{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);display:flex;flex-direction:column;min-width:0;container-type:inline-size}
 .screen-top{padding:12px 14px 10px;display:flex;align-items:center;gap:10px}
 .matchup{font-family:"Barlow Condensed",sans-serif;font-size:23px;font-weight:700;line-height:1.05;text-transform:uppercase;min-width:0;flex:1 1 0}
@@ -526,8 +582,21 @@ footer p{margin:12px 2px 0}
   <div class="screens-head">
     <h2 id="screensTitle">Las 3 pantallas</h2>
     <span class="hint">Toca una pantalla para activar su sonido. Cada una muestra la transmisión del canal oficial del equipo local, con su marcador actualizado en tiempo real.</span>
+    <button type="button" class="monitor-btn" id="monitorOpenBtn" aria-haspopup="dialog" aria-expanded="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="8" height="6" rx="1"/><rect x="13" y="4" width="8" height="6" rx="1"/><rect x="8" y="12" width="8" height="6" rx="1"/><path d="M12 18v2M8.5 21h7"/></svg>
+      Visión Monitores
+      <span class="rec-dot" aria-hidden="true"></span>
+    </button>
   </div>
   <section class="screens" id="screens" aria-label="Pantallas de los partidos"></section>
+
+  <div class="monitor-bar" id="monitorBar" role="dialog" aria-modal="true" aria-label="Visión Monitores: los tres partidos como cámaras de seguridad" hidden>
+    <span class="monitor-bar-title"><span class="rec-dot" aria-hidden="true"></span>Visión Monitores<span class="monitor-bar-sub">Centro de monitoreo · LIDOM</span></span>
+    <span class="monitor-bar-right">
+      <span class="monitor-clock" id="monitorClock" aria-hidden="true"></span>
+      <button type="button" class="monitor-close" id="monitorCloseBtn">✕ Cerrar</button>
+    </span>
+  </div>
 
   <div aria-label="Publicidad" style="width:300px;max-width:100%;height:250px;margin:20px auto;display:flex;align-items:center;justify-content:center;overflow:hidden">
     <script>
@@ -1357,6 +1426,10 @@ function buildScreens(day){
           '</div>' +
         '</div>' +
         '<span class="live-pill screen-status" data-state="pre"><span class="dot" aria-hidden="true"></span><span class="live-pill-text"></span></span>' +
+        '<div class="cam-label" aria-hidden="true">' +
+          '<span class="cam-name"><span class="rec-dot"></span>CAM ' + (idx+1) + ' · ' + away.short + ' vs ' + home.short + '</span>' +
+          '<span class="cam-clock"></span>' +
+        '</div>' +
       '</div>' +
       '<div class="screen-foot">' +
         '<span class="channel"><span class="channel-prefix">Canal oficial:</span> <strong class="channel-name">' + home.channel + '</strong></span>' +
@@ -2376,6 +2449,55 @@ document.querySelectorAll(".copy-btn").forEach(function(btn){
       document.body.removeChild(ta);
     }
   });
+});
+
+/* ================= Visión Monitores =================
+   Vista flotante a pantalla completa, estilo centro de monitoreo
+   de cámaras de seguridad, con los tres partidos. No se mueven
+   los reproductores en el DOM (mover un iframe lo recargaría y se
+   perdería el video y el audio que el visitante haya activado):
+   solo cambia el estilo de las mismas pantallas, así que la
+   transmisión sigue sin corte al abrir y al cerrar. */
+var monitorOpenBtn = document.getElementById("monitorOpenBtn");
+var monitorBar = document.getElementById("monitorBar");
+var monitorCloseBtn = document.getElementById("monitorCloseBtn");
+var monitorClockEl = document.getElementById("monitorClock");
+var monitorTimer = null;
+var monitorScrollY = 0;
+function pad2(n){ return (n < 10 ? "0" : "") + n; }
+function tickMonitorClock(){
+  var now = new Date();
+  var time = pad2(now.getHours()) + ":" + pad2(now.getMinutes()) + ":" + pad2(now.getSeconds());
+  var date = pad2(now.getDate()) + "/" + pad2(now.getMonth() + 1) + "/" + now.getFullYear();
+  if (monitorClockEl) monitorClockEl.textContent = date + " · " + time;
+  document.querySelectorAll(".cam-clock").forEach(function(el){
+    el.textContent = time;
+  });
+}
+function openMonitor(){
+  monitorScrollY = window.scrollY || 0;
+  document.body.classList.add("monitor-mode");
+  monitorBar.hidden = false;
+  monitorOpenBtn.setAttribute("aria-expanded", "true");
+  tickMonitorClock();
+  if (!monitorTimer) monitorTimer = setInterval(tickMonitorClock, 1000);
+  monitorCloseBtn.focus();
+}
+function closeMonitor(){
+  document.body.classList.remove("monitor-mode");
+  monitorBar.hidden = true;
+  monitorOpenBtn.setAttribute("aria-expanded", "false");
+  if (monitorTimer){ clearInterval(monitorTimer); monitorTimer = null; }
+  try { window.scrollTo({ top:monitorScrollY, behavior:"instant" }); }
+  catch (err){ window.scrollTo(0, monitorScrollY); }
+  monitorOpenBtn.focus();
+}
+monitorOpenBtn.addEventListener("click", openMonitor);
+monitorCloseBtn.addEventListener("click", closeMonitor);
+document.addEventListener("keydown", function(e){
+  if (e.key === "Escape" && document.body.classList.contains("monitor-mode")){
+    closeMonitor();
+  }
 });
 </script>
 
