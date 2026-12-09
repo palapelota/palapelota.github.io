@@ -303,7 +303,6 @@ body.monitor-mode .monitor-bar{display:flex;align-items:center;gap:16px;position
 .mascot-info{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:26px 12px 9px;background:linear-gradient(to top,rgba(0,10,25,.94) 0%,rgba(0,10,25,.72) 55%,rgba(0,10,25,0) 100%);text-align:center}
 .mascot-title{margin:0;font-family:"Barlow Condensed",sans-serif;font-size:clamp(17px,4.7cqw,23px);font-weight:700;line-height:1.08;text-transform:uppercase;letter-spacing:.3px;text-shadow:0 2px 10px rgba(0,0,0,.65);text-wrap:balance}
 .mascot-sub{margin:2px 0 0;font-size:clamp(12px,3.4cqw,14px);line-height:1.25;color:#dbe7f5;text-shadow:0 1px 6px rgba(0,0,0,.75);text-wrap:balance}
-.mascot-yt-error{margin:3px 0 0;font-size:11px;line-height:1.2;color:#f3b8c1;text-shadow:0 1px 6px rgba(0,0,0,.75)}
 .live-pill{display:inline-flex;align-items:center;gap:7px;background:var(--red);color:#fff;font-family:"Barlow Condensed",sans-serif;font-size:15px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;padding:3px 11px;border-radius:999px}
 .live-pill .dot{width:8px;height:8px;border-radius:50%;background:#fff;animation:pulse 1.4s infinite}
 @media (prefers-reduced-motion: reduce){.live-pill .dot{animation:none}}
@@ -1081,8 +1080,8 @@ document.getElementById("partidosDate").textContent =
    youtube.com y youtube-nocookie.com, y entre el video directo y
    el live_stream del canal, esperando al menos 20 segundos por
    intento; antes del juego, y solo si se agotan todos los
-   intentos con esas esperas, se ve la escena de mascotas (con el
-   código de error de YouTube visible). La vigilancia NO cuenta el
+   intentos con esas esperas, se ve la escena de mascotas, sin
+   ningún texto ni código de error visible. La vigilancia NO cuenta el
    tiempo mientras se reproduce la publicidad de YouTube: el anuncio
    reinicia el plazo, así que solo se decide que un intento falló
    cuando, ya terminado el anuncio, el contenido en vivo no empieza
@@ -1162,7 +1161,7 @@ function screenStateTexts(sp){
 function updateMascotVisibility(sp){
   if (!sp || !sp.fallback) return;
   var show;
-  if (sp.failed || !sp.iframe) show = true;
+  if (sp.failed || !sp.iframe || sp.attemptErrored || sp.waitingRetry) show = true;
   else if (sp.stateKind === "pre" || sp.stateKind === "postponed" ||
            sp.stateKind === "cancelled"){
     show = !(sp.userPickedChannel && (sp.contentPlaying || sp.revealCover));
@@ -1199,13 +1198,6 @@ function applyScreenState(sp){
   sp.statusPill.dataset.state = sp.stateKind;
   sp.statusPill.querySelector(".live-pill-text").textContent = texts.pill;
   if (sp.noteEl) sp.noteEl.textContent = texts.note;
-  if (sp.errorEl){
-    var showError = sp.failed && sp.lastErrorCode !== null &&
-      sp.lastErrorCode !== undefined;
-    sp.errorEl.hidden = !showError;
-    sp.errorEl.textContent = showError
-      ? "Error de YouTube: " + sp.lastErrorCode : "";
-  }
   if (sp.channelPrefix){
     sp.channelPrefix.textContent =
       sp.stateKind === "live" ? "En vivo por" : "Canal oficial:";
@@ -1260,7 +1252,7 @@ function showFallback(sp){
   sp.failed = true;
   /* Solo tras agotar todos los intentos, cada uno con su espera
      de al menos 20 segundos: la escena de mascotas llena la
-     pantalla, con el código de error de YouTube visible y el
+     pantalla, sin ningún texto ni código de error, y queda el
      enlace discreto a YouTube que ya vive al pie de la pantalla. */
   applyScreenState(sp);
 }
@@ -1406,8 +1398,9 @@ function attachPlayer(sp){
         },
         onError:function(e){
           if (!current()) return;
-          /* Se registra el código (visible en la tarjeta de fallo
-             y en data-yt-error-code) y se reintenta alternando
+          /* Se registra el código solo internamente (en
+             data-yt-error-code, nunca visible en la pantalla) y
+             se reintenta alternando
              anfitrión y fuente, con la espera mínima de 20 s por
              intento, antes de quedarse con las mascotas. */
           var code = (e && e.data !== undefined) ? e.data : "desconocido";
@@ -1557,7 +1550,6 @@ function buildScreens(day){
           '<div class="mascot-info">' +
             '<p class="mascot-title">' + away.name + ' vs ' + home.name + '</p>' +
             '<p class="mascot-sub"><span class="mascot-stadium">' + escHTML(g.stadium) + '</span> · <span class="mascot-note">La transmisión inicia a las ' + escHTML(g.time) + '</span></p>' +
-            '<p class="mascot-yt-error" hidden></p>' +
           '</div>' +
         '</div>' +
         '<span class="live-pill screen-status" data-state="pre"><span class="dot" aria-hidden="true"></span><span class="live-pill-text"></span></span>' +
@@ -1587,7 +1579,6 @@ function buildScreens(day){
       fallback:card.querySelector(".mascot-card"),
       statusPill:card.querySelector(".screen-status"),
       noteEl:card.querySelector(".mascot-note"),
-      errorEl:card.querySelector(".mascot-yt-error"),
       channelPrefix:card.querySelector(".channel-prefix"),
       helpLink:card.querySelector(".yt-help-link"),
       stadiumEl:card.querySelector(".mascot-stadium"),
