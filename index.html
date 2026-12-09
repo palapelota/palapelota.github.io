@@ -257,6 +257,7 @@ body.monitor-mode .monitor-bar{display:flex;align-items:center;gap:16px;position
 .mascot-info{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:26px 12px 9px;background:linear-gradient(to top,rgba(0,10,25,.94) 0%,rgba(0,10,25,.72) 55%,rgba(0,10,25,0) 100%);text-align:center}
 .mascot-title{margin:0;font-family:"Barlow Condensed",sans-serif;font-size:clamp(17px,4.7cqw,23px);font-weight:700;line-height:1.08;text-transform:uppercase;letter-spacing:.3px;text-shadow:0 2px 10px rgba(0,0,0,.65);text-wrap:balance}
 .mascot-sub{margin:2px 0 0;font-size:clamp(12px,3.4cqw,14px);line-height:1.25;color:#dbe7f5;text-shadow:0 1px 6px rgba(0,0,0,.75);text-wrap:balance}
+.mascot-yt-error{margin:3px 0 0;font-size:11px;line-height:1.2;color:#f3b8c1;text-shadow:0 1px 6px rgba(0,0,0,.75)}
 .live-pill{display:inline-flex;align-items:center;gap:7px;background:var(--red);color:#fff;font-family:"Barlow Condensed",sans-serif;font-size:15px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;padding:3px 11px;border-radius:999px}
 .live-pill .dot{width:8px;height:8px;border-radius:50%;background:#fff;animation:pulse 1.4s infinite}
 @media (prefers-reduced-motion: reduce){.live-pill .dot{animation:none}}
@@ -797,10 +798,11 @@ footer p{margin:12px 2px 0}
    Canales oficiales de YouTube de cada equipo.
    Cada pantalla intenta reproducir el en vivo dentro de la página:
    primero la inserción normal de YouTube y, si el reproductor da
-   error, reintenta hasta 3 veces alternando youtube-nocookie.com
-   y el embed normal otra vez, con esperas cortas. Cuando se conoce el
-   video del juego (videoId en el calendario) se inserta ese video;
-   si no, el en vivo del canal (embed/live_stream?channel=ID).
+   error, reintenta alternando youtube.com y youtube-nocookie.com,
+   y entre el video directo del juego y el en vivo del canal
+   (embed/live_stream?channel=ID), esperando al menos 20 segundos
+   por intento antes de reintentar. Cuando se conoce el video del
+   juego (videoId en el calendario) se empieza por ese video.
    Antes del juego, y si ninguna inserción funciona, la pantalla
    muestra la escena de mascotas de los dos equipos; el enlace al
    en vivo de YouTube queda discreto al pie de cada pantalla. */
@@ -968,23 +970,27 @@ function mascotSceneHTML(g){
    local de un juego de la jornada con video conocido, se usa ese
    video; si no, el en vivo del canal. Devuelve los intentos de
    inserción y la URL del en vivo para el enlace discreto al pie de
-   la pantalla. Los intentos son el inicial más hasta 3 reintentos,
-   alternando el embed normal y youtube-nocookie.com: normal,
-   nocookie, normal otra vez y nocookie otra vez. Así un error del
-   reproductor nunca deja la pantalla sin video a la primera. */
+   la pantalla. Los intentos alternan el anfitrión (youtube.com y
+   youtube-nocookie.com) y la fuente (el video directo de hoy y el
+   live_stream del canal): video en youtube.com, video en
+   nocookie, live_stream en youtube.com y live_stream en nocookie.
+   El parámetro origin y el referrerpolicy del iframe evitan el
+   Error 153 de configuración del reproductor por falta de
+   referer. Así un error nunca deja la pantalla sin video a la
+   primera. */
 var liveByChannel = {};
 function sourceFor(teamKey, g){
   var t = TEAMS[teamKey];
   var known = liveByChannel[teamKey];
-  var params = "autoplay=1&mute=1&playsinline=1&rel=0&enablejsapi=1";
+  var params = "autoplay=1&mute=1&playsinline=1&rel=0&enablejsapi=1&origin=https://palapelota.github.io";
   if (known){
     return {
       videoId:known.videoId, channelId:t.channelId,
       embeds:[
         "https://www.youtube.com/embed/" + known.videoId + "?" + params,
         "https://www.youtube-nocookie.com/embed/" + known.videoId + "?" + params,
-        "https://www.youtube.com/embed/" + known.videoId + "?" + params,
-        "https://www.youtube-nocookie.com/embed/" + known.videoId + "?" + params
+        "https://www.youtube.com/embed/live_stream?channel=" + t.channelId + "&" + params,
+        "https://www.youtube-nocookie.com/embed/live_stream?channel=" + t.channelId + "&" + params
       ],
       watchUrl:"https://www.youtube.com/watch?v=" + known.videoId,
       thumb:known.thumb, title:known.title
@@ -1024,10 +1030,12 @@ document.getElementById("partidosDate").textContent =
 /* ================= Pantallas =================
    Cada pantalla arranca sola (autoplay con silencio) e intenta
    reproducir el en vivo aquí mismo. Primero se prueba la inserción
-   normal y, si el reproductor da error, se reintenta hasta 3 veces
-   alternando youtube-nocookie.com y el embed normal, con esperas
-   cortas; antes del juego, y solo si se agotan los reintentos,
-   se ve la escena de mascotas. La vigilancia NO cuenta el
+   normal y, si el reproductor da error, se reintenta alternando
+   youtube.com y youtube-nocookie.com, y entre el video directo y
+   el live_stream del canal, esperando al menos 20 segundos por
+   intento; antes del juego, y solo si se agotan todos los
+   intentos con esas esperas, se ve la escena de mascotas (con el
+   código de error de YouTube visible). La vigilancia NO cuenta el
    tiempo mientras se reproduce la publicidad de YouTube: el anuncio
    reinicia el plazo, así que solo se decide que un intento falló
    cuando, ya terminado el anuncio, el contenido en vivo no empieza
@@ -1117,12 +1125,14 @@ function updateMascotVisibility(sp){
   }
   else show = false; /* final, demorado o suspendido con video */
   sp.fallback.hidden = !show;
-  if (show && sp.iframe && !sp.failed &&
+  if (show && sp.iframe && !sp.failed && !sp.attemptErrored &&
+      !sp.waitingRetry &&
       (sp.stateKind === "live" || sp.userPickedChannel)){
     if (!sp.revealTimer){
       sp.revealTimer = setTimeout(function(){
         sp.revealTimer = null;
-        if (sp.iframe && !sp.failed &&
+        if (sp.iframe && !sp.failed && !sp.attemptErrored &&
+            !sp.waitingRetry &&
             (sp.stateKind === "live" || sp.userPickedChannel)){
           sp.revealCover = true;
           updateMascotVisibility(sp);
@@ -1142,6 +1152,13 @@ function applyScreenState(sp){
   sp.statusPill.dataset.state = sp.stateKind;
   sp.statusPill.querySelector(".live-pill-text").textContent = texts.pill;
   if (sp.noteEl) sp.noteEl.textContent = texts.note;
+  if (sp.errorEl){
+    var showError = sp.failed && sp.lastErrorCode !== null &&
+      sp.lastErrorCode !== undefined;
+    sp.errorEl.hidden = !showError;
+    sp.errorEl.textContent = showError
+      ? "Error de YouTube: " + sp.lastErrorCode : "";
+  }
   if (sp.channelPrefix){
     sp.channelPrefix.textContent =
       sp.stateKind === "live" ? "En vivo por" : "Canal oficial:";
@@ -1189,13 +1206,15 @@ function clearRetry(sp){
 function showFallback(sp){
   clearWatchdog(sp);
   clearRetry(sp);
+  sp.waitingRetry = false;
   if (sp.revealTimer){ clearTimeout(sp.revealTimer); sp.revealTimer = null; }
   if (sp.iframe){ sp.iframe.remove(); sp.iframe = null; }
   sp.player = null;
   sp.failed = true;
-  /* Solo tras agotar el intento inicial y los 3 reintentos: la
-     escena de mascotas llena la pantalla, con el enlace discreto
-     a YouTube que ya vive al pie de cada pantalla. */
+  /* Solo tras agotar todos los intentos, cada uno con su espera
+     de al menos 20 segundos: la escena de mascotas llena la
+     pantalla, con el código de error de YouTube visible y el
+     enlace discreto a YouTube que ya vive al pie de la pantalla. */
   applyScreenState(sp);
 }
 function nextAttempt(sp){
@@ -1206,16 +1225,24 @@ function nextAttempt(sp){
   sp.failedKey = key;
   clearWatchdog(sp);
   sp.stage++;
-  if (sp.stage >= sp.source.embeds.length){ showFallback(sp); return; }
-  /* Reintento automático con espera corta (1.5 s, 3 s y 5 s). El
-     iframe con error NO se retira todavía: queda detrás de la
-     escena de mascotas hasta que el nuevo intento lo reemplaza,
-     así la pantalla nunca queda en «Cargando…» sin salida. */
+  /* Cada intento espera al menos 20 segundos antes de reintentar
+     (o de mostrar la tarjeta de mascotas si era el último): la
+     publicidad previa y el arranque del reproductor pueden tardar,
+     y declarar el fallo a los pocos segundos dejaba las pantallas
+     sin juego. Si el error llegó antes, se aguarda lo que falte
+     hasta cumplir los 20 s del intento; si la vigilancia ya
+     esperó, basta una pausa breve entre intentos. El iframe con
+     error NO se retira todavía: queda detrás de la escena de
+     mascotas hasta que el nuevo intento lo reemplaza. */
   var genAtFail = sp.generation, stageAtFail = sp.stage;
-  var wait = [1500, 3000, 5000][sp.stage - 1] || 5000;
+  var elapsed = Date.now() - (sp.attemptStartedAt || Date.now());
+  var pause = [1500, 3000, 5000][sp.stage - 1] || 5000;
+  var wait = Math.max(pause, 20000 - elapsed);
   sp.contentPlaying = false;
   sp.playerUsable = false;
   sp.revealCover = false;
+  sp.attemptErrored = true;
+  sp.waitingRetry = true;
   if (sp.revealTimer){ clearTimeout(sp.revealTimer); sp.revealTimer = null; }
   applyScreenState(sp);
   clearRetry(sp);
@@ -1224,7 +1251,9 @@ function nextAttempt(sp){
     /* Si entretanto cambió el canal o empezó el juego, ese intento
        nuevo ya manda y este reintento viejo no debe pisarlo. */
     if (sp.generation !== genAtFail || sp.stage !== stageAtFail) return;
-    startAttempt(sp);
+    sp.waitingRetry = false;
+    if (sp.stage >= sp.source.embeds.length) showFallback(sp);
+    else startAttempt(sp);
   }, wait);
 }
 /* ¿Se está reproduciendo un anuncio ahora mismo? Se detecta con la
@@ -1248,7 +1277,8 @@ function adPlaying(sp){
   return false;
 }
 /* Vigilancia de un intento, revisada cada segundo. El plazo de
-   fallo (12 s sin progreso) se reinicia mientras haya anuncio,
+   fallo (20 s sin progreso, como mínimo por intento) se reinicia
+   mientras haya anuncio,
    mientras el contenido se reproduce o el tiempo avanza, y también
    si el reproductor queda en pausa o en cola (usable: el visitante
    puede darle a reproducir). Solo vence cuando, ya sin anuncio, el
@@ -1307,7 +1337,7 @@ function startWatchdog(sp){
       nextAttempt(sp);
       return;
     }
-    if (now - sp.lastProgressAt >= 12000){
+    if (now - sp.lastProgressAt >= 20000){
       console.warn("[Pa' la pelota] El en vivo no empezó en " + hostLabel(sp) +
         (sp.adSeen ? " después del anuncio" : "") +
         " (estado " + state + "); se prueba el siguiente intento.");
@@ -1329,9 +1359,10 @@ function attachPlayer(sp){
         },
         onError:function(e){
           if (!current()) return;
-          /* Se registra el código y se reintenta (nocookie, luego
-             el embed normal otra vez, hasta 3 reintentos) antes de
-             quedarse con las mascotas. */
+          /* Se registra el código (visible en la tarjeta de fallo
+             y en data-yt-error-code) y se reintenta alternando
+             anfitrión y fuente, con la espera mínima de 20 s por
+             intento, antes de quedarse con las mascotas. */
           var code = (e && e.data !== undefined) ? e.data : "desconocido";
           sp.lastErrorCode = code;
           sp.wrap.dataset.ytErrorCode = String(code);
@@ -1339,7 +1370,8 @@ function attachPlayer(sp){
             code + " en " + hostLabel(sp) +
             (sp.adSeen ? " después del anuncio" : "") +
             (sp.stage + 1 < sp.source.embeds.length
-              ? "; reintento " + (sp.stage + 1) + " de 3 en " +
+              ? "; reintento " + (sp.stage + 1) + " de " +
+                (sp.source.embeds.length - 1) + " en " +
                 ((sp.stage + 1) % 2 === 0 ? "youtube.com." : "youtube-nocookie.com.")
               : "; reintentos agotados, se quedan las mascotas."));
           nextAttempt(sp);
@@ -1377,15 +1409,21 @@ function startAttempt(sp){
   sp.playerUsable = false;
   sp.revealCover = false;
   sp.failed = false;
+  sp.attemptErrored = false;
+  sp.waitingRetry = false;
+  sp.attemptStartedAt = Date.now();
   if (sp.iframe) sp.iframe.remove();
   var iframe = document.createElement("iframe");
   iframe.id = "yt-player-" + sp.idx + "-" + sp.stage + "-" + sp.generation;
   iframe.title = (sp.stateKind === "live" ? "En vivo: " : "Transmisión: ") +
     sp.source.title + " por " + TEAMS[sp.teamKey].channel;
-  iframe.src = sp.source.embeds[sp.stage];
+  /* El referrerpolicy va ANTES del src: asignado después, la
+     navegación inicial ya salió sin referer y YouTube responde
+     con el Error 153 de configuración del reproductor. */
+  iframe.referrerPolicy = "strict-origin-when-cross-origin";
   iframe.allow = "accelerometer; autoplay; encrypted-media; picture-in-picture";
   iframe.allowFullscreen = true;
-  iframe.referrerPolicy = "strict-origin-when-cross-origin";
+  iframe.src = sp.source.embeds[sp.stage];
   sp.wrap.insertBefore(iframe, sp.fallback);
   sp.iframe = iframe;
   updateMascotVisibility(sp);
@@ -1394,6 +1432,8 @@ function startAttempt(sp){
 }
 function setScreenChannel(sp, teamKey){
   sp.teamKey = teamKey;
+  sp.lastErrorCode = null;
+  if (sp.wrap) delete sp.wrap.dataset.ytErrorCode;
   sp.source = sourceFor(teamKey, sp.game);
   sp.stage = 0;
   sp.generation++;
@@ -1470,6 +1510,7 @@ function buildScreens(day){
           '<div class="mascot-info">' +
             '<p class="mascot-title">' + away.name + ' vs ' + home.name + '</p>' +
             '<p class="mascot-sub"><span class="mascot-stadium">' + escHTML(g.stadium) + '</span> · <span class="mascot-note">La transmisión inicia a las ' + escHTML(g.time) + '</span></p>' +
+            '<p class="mascot-yt-error" hidden></p>' +
           '</div>' +
         '</div>' +
         '<span class="live-pill screen-status" data-state="pre"><span class="dot" aria-hidden="true"></span><span class="live-pill-text"></span></span>' +
@@ -1499,6 +1540,7 @@ function buildScreens(day){
       fallback:card.querySelector(".mascot-card"),
       statusPill:card.querySelector(".screen-status"),
       noteEl:card.querySelector(".mascot-note"),
+      errorEl:card.querySelector(".mascot-yt-error"),
       channelPrefix:card.querySelector(".channel-prefix"),
       helpLink:card.querySelector(".yt-help-link"),
       stadiumEl:card.querySelector(".mascot-stadium"),
@@ -1506,6 +1548,7 @@ function buildScreens(day){
       iframe:null, player:null, timer:null, revealTimer:null, retryTimer:null,
       adSeen:false, contentPlaying:false, playerUsable:false,
       revealCover:false, failed:false, userPickedChannel:false,
+      attemptStartedAt:0, attemptErrored:false, waitingRetry:false,
       stateConfirmedPre:false, lastProgressAt:0,
       bufferingSince:null, lastTime:null, lastErrorCode:null, failedKey:null
     };
@@ -1910,16 +1953,38 @@ function resetScorebug(day){
 }
 resetScorebug(currentDay);
 function fetchJSON(url){
-  return fetch(url, { cache:'no-store' }).then(function(r){
+  /* Con tiempo límite: una petición colgada no debe dejar el
+     estado viejo en pantalla; al vencer, el ciclo de 20 segundos
+     reintenta la consulta del feed en vivo. */
+  var opts = { cache:'no-store' }, timer = null;
+  if (window.AbortController){
+    var ctrl = new AbortController();
+    opts.signal = ctrl.signal;
+    timer = setTimeout(function(){ ctrl.abort(); }, 12000);
+  }
+  function done(){ if (timer) clearTimeout(timer); }
+  return fetch(url, opts).then(function(r){
     if (!r.ok) throw new Error('HTTP ' + r.status);
     return r.json();
-  });
+  }).then(function(data){ done(); return data; },
+          function(err){ done(); throw err; });
 }
 function markUnavailable(item){
   if (liveGames[item.idx] !== item) return;
-  if (!item.loaded){
-    scorebugEls[item.idx].innerHTML =
-      pregameHTML(item.game, null, 'Marcador no disponible por ahora');
+  var sp = screenPlayers[item.idx];
+  /* Si todavía no hay datos del feed, o lo que se ve es el estado
+     previo («Inicia a las…»), un fallo de red no deja ese estado
+     viejo como si fuera el actual: se avisa que se está
+     reintentando (la consulta se repite cada 20 segundos) y el
+     estado real llega del feed en vivo en cuanto responda. Un
+     marcador en vivo ya cargado se conserva hasta la próxima
+     respuesta, para no borrarlo por un fallo pasajero. */
+  if (!item.loaded || (sp && sp.stateKind === 'pre')){
+    scorebugEls[item.idx].innerHTML = pregameHTML(item.game,
+      'Marcador no disponible por ahora', 'Reintentando la conexión…');
+    scorebugEls[item.idx].setAttribute('aria-label',
+      'Marcador no disponible por ahora: ' + TEAMS[item.game.away].name +
+      ' vs ' + TEAMS[item.game.home].name);
   }
 }
 function stopScorePollingIfDone(){
@@ -1986,7 +2051,13 @@ function fetchSchedule(){
     .catch(function(){ items.forEach(markUnavailable); });
 }
 function refreshScores(){
-  if (document.hidden) return;
+  /* Sin saltarse el ciclo por pestaña oculta: el estado sale del
+     feed en vivo y la consulta se reintenta cada 20 segundos,
+     también tras un fallo de red. */
+  if (window.fetch && !scoreTimer &&
+      liveGames.some(function(it){ return !it.done; })){
+    scoreTimer = setInterval(refreshScores, 20000);
+  }
   if (liveGames.some(function(it){ return !it.gamePk && !it.done; })) fetchSchedule();
   else liveGames.forEach(fetchFeed);
 }
