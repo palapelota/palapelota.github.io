@@ -898,34 +898,35 @@ var SCHEDULE = [
   ]}
 ];
 
-/* Tabla de posiciones de respaldo, al 8 de diciembre de 2026.
+/* Tabla de posiciones de respaldo, al 9 de diciembre de 2026.
    Al cargar, la página pide la tabla en vivo a la API de MLB
    (liga 131) y la reemplaza; estos datos solo se quedan si la
    petición falla. Igual con el calendario de arriba: se refresca
    desde la API y lo incrustado es el respaldo. */
 var STANDINGS = [
-  { team:"estrellas", w:22, l:16, streak:"L1" },
-  { team:"licey",     w:21, l:17, streak:"W1" },
-  { team:"escogido",  w:21, l:17, streak:"W1" },
-  { team:"gigantes",  w:19, l:19, streak:"L1" },
-  { team:"aguilas",   w:17, l:21, streak:"W3" },
-  { team:"toros",     w:14, l:24, streak:"L3" }
+  { team:"estrellas", w:23, l:16, streak:"W1" },
+  { team:"licey",     w:22, l:17, streak:"W2" },
+  { team:"escogido",  w:21, l:18, streak:"L1" },
+  { team:"gigantes",  w:19, l:20, streak:"L2" },
+  { team:"aguilas",   w:17, l:22, streak:"L1" },
+  { team:"toros",     w:15, l:24, streak:"W1" }
 ];
 
 /* Noticias del día: se actualizan cada mañana junto con el calendario
-   y la tabla, con lo verificado en el LIDOM Diario. Solo se muestran
-   si la fecha es la de hoy; si no hay novedad nueva (items vacío o
-   fecha distinta), el panel muestra los juegos del día y las
-   posiciones, que salen solos de SCHEDULE y STANDINGS. */
+   y la tabla, con lo verificado en el LIDOM Diario. Al cargar, la
+   página pide además los resultados finales más recientes a la API
+   de MLB y reemplaza los de «Resultados», para que la sección nunca
+   quede vacía al cambiar el día; lo incrustado es el respaldo y se
+   muestra con su fecha si la petición falla. */
 var NEWS = {
-  date:"2026-12-08",
+  date:"2026-12-09",
   items:[
-    { tag:"Resultados", team:"escogido", title:"Escogido 6-0 Gigantes",
-      text:"Blanqueada de un solo hit; jonrón de Sócrates Brito y Polanco de 3-3." },
-    { tag:"Resultados", team:"aguilas", title:"Águilas 7-2 Estrellas",
-      text:"Tercer triunfo seguido de las Águilas; Taveras remolcó 3." },
-    { tag:"Resultados", team:"licey", title:"Licey 4-3 Toros",
-      text:"Pipe Urueta debutó ganando como dirigente azul; octavo salvamento de Jean Carlos Mejía." },
+    { tag:"Resultados", team:"toros", title:"Toros 4-0 Águilas",
+      text:"Blanqueada de los Toros en el Estadio Cibao." },
+    { tag:"Resultados", team:"estrellas", title:"Estrellas 7-2 Escogido",
+      text:"Las Estrellas se mantienen en el primer lugar de la tabla." },
+    { tag:"Resultados", team:"licey", title:"Licey 4-3 Gigantes",
+      text:"Segunda victoria seguida de los Tigres en el Quisqueya." },
     { tag:"Movimientos", team:"licey", title:"Pipe Urueta es el nuevo dirigente del Licey" },
     { tag:"Movimientos", team:"escogido", title:"El Escogido contrató a Matt Foster y Art Warren",
       text:"Ambos relevistas se unen a los Leones." },
@@ -2326,24 +2327,35 @@ renderCalendar(embeddedUpcoming.length ? embeddedUpcoming : SCHEDULE);
 /* ================= Noticias ================= */
 var YT_ICON_PATH = "M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31.3 31.3 0 0 0 0 12a31.3 31.3 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1A31.3 31.3 0 0 0 24 12a31.3 31.3 0 0 0-.5-5.8zM9.6 15.6V8.4L15.8 12l-6.2 3.6z";
 var FB_ICON_PATH = "M22 12a10 10 0 1 0-11.6 9.9v-7H7.9V12h2.5V9.8c0-2.5 1.5-3.9 3.8-3.9 1.1 0 2.2.2 2.2.2v2.5h-1.3c-1.2 0-1.6.8-1.6 1.6V12h2.8l-.4 2.9h-2.4v7A10 10 0 0 0 22 12z";
+/* Resultados finales traídos en vivo de la API de MLB; reemplazan a
+   los incrustados cuando son de una jornada más reciente. */
+var liveResults = null;
 function renderNoticias(){
-  var fresh = NEWS.date === TODAY && NEWS.items.length > 0;
+  var fresh = NEWS.date === TODAY;
+  var embeddedResults = NEWS.items.filter(function(n){ return n.tag === "Resultados"; });
+  /* Los movimientos incrustados se quedan unos días; pasados tres
+     días sin republicar, solo quedan los resultados en vivo. */
+  var otherItems = NEWS.date >= addDaysISO(TODAY, -3)
+    ? NEWS.items.filter(function(n){ return n.tag !== "Resultados"; }) : [];
+  var useLive = liveResults && liveResults.items.length > 0 &&
+    liveResults.date >= NEWS.date;
+  var items = (useLive ? liveResults.items : embeddedResults).concat(otherItems);
   document.getElementById("noticiasDate").textContent =
     "Resultados, movimientos y lo más destacado de la liga · " +
-    prettyDate(fresh ? NEWS.date : TODAY);
+    prettyDate(useLive ? liveResults.date : NEWS.date);
 
   var html = "";
-  if (fresh){
-    html += NEWS.items.map(function(n){
+  if (items.length){
+    html += items.map(function(n){
       return '<article class="news-item">' +
         '<span class="news-badge-slot">' + (n.team ? badge(n.team) : "") + '</span>' +
-        '<div><span class="news-tag">' + n.tag + '</span>' +
-        '<h3>' + n.title + '</h3>' +
-        (n.text ? '<p>' + n.text + '</p>' : '') +
+        '<div><span class="news-tag">' + escHTML(n.tag) + '</span>' +
+        '<h3>' + escHTML(n.title) + '</h3>' +
+        (n.text ? '<p>' + escHTML(n.text) + '</p>' : '') +
         '</div></article>';
     }).join("");
 
-    if (NEWS.links && NEWS.links.length){
+    if (fresh && NEWS.links && NEWS.links.length){
       html += '<h3 class="news-section-title">Cobertura de RD al Minuto</h3>' +
         '<div class="news-links">' + NEWS.links.map(function(l){
           var isFb = l.source === "Facebook";
@@ -2541,6 +2553,43 @@ if (window.fetch){
         renderPartidos(apiDay);
         renderNoticias();
         refreshScores();
+      }
+    })
+    .catch(function(){ /* se queda el respaldo incrustado */ });
+
+  /* Resultados finales más recientes para Noticias: la jornada
+     completa más nueva de los últimos días, directo de la API.
+     Así la sección se actualiza sola cada noche sin republicar. */
+  fetchJSON("https://statsapi.mlb.com/api/v1/schedule?sportId=17&leagueId=131" +
+      "&startDate=" + addDaysISO(TODAY, -3) + "&endDate=" + TODAY)
+    .then(function(data){
+      var days = (data.dates || []).slice().reverse();
+      for (var i = 0; i < days.length; i++){
+        var finals = (days[i].games || []).filter(function(g){
+          return g.status && g.status.abstractGameState === "Final" &&
+            g.teams.away.score != null && g.teams.home.score != null;
+        });
+        if (!finals.length) continue;
+        var items = finals.map(function(g){
+          var away = teamKeyByApiId(g.teams.away.team.id);
+          var home = teamKeyByApiId(g.teams.home.team.id);
+          if (!away || !home) return null;
+          var aScore = g.teams.away.score, hScore = g.teams.home.score;
+          var winner = aScore > hScore ? away : home;
+          var loser = winner === away ? home : away;
+          var stadium = ((g.venue && g.venue.name) || "")
+            .replace("Julian Javier", "Julián Javier");
+          return {
+            tag:"Resultados", team:winner,
+            title:TEAMS[winner].short + " " + Math.max(aScore, hScore) + "-" +
+              Math.min(aScore, hScore) + " " + TEAMS[loser].short,
+            text:stadium ? "Final en el " + stadium + "." : "Final."
+          };
+        }).filter(function(n){ return !!n; });
+        if (!items.length) continue;
+        liveResults = { date:days[i].date, items:items };
+        renderNoticias();
+        break;
       }
     })
     .catch(function(){ /* se queda el respaldo incrustado */ });
