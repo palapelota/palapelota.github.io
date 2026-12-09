@@ -204,20 +204,21 @@ body.monitor-mode .monitor-bar{display:flex;align-items:center;gap:16px;position
 .gc-count{flex:none;text-align:center;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:5px 14px 7px}
 .gc-count .gc-count-num{font-family:"Barlow Condensed",sans-serif;font-size:30px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
 .gc-count .gc-label{display:block;margin-top:2px}
-.gc-svg{display:block;width:100%;max-width:390px;height:auto;margin:4px auto 0}
-.gc-zone{fill:rgba(255,255,255,.07);stroke:#fff;stroke-width:2.5}
-.gc-zone-grid{stroke:rgba(255,255,255,.28);stroke-width:1}
-.gc-zone-label{fill:#9fb6d0;font-size:11px;font-weight:700;letter-spacing:2px;text-anchor:middle}
-.gc-ground{stroke:rgba(255,255,255,.22);stroke-width:2}
+.gc-svg{display:block;width:100%;max-width:470px;height:auto;margin:2px auto 0}
+.gc-zone{fill:rgba(255,255,255,.1);stroke:#fff;stroke-width:3}
+.gc-zone-grid{stroke:rgba(255,255,255,.42);stroke-width:1.4}
+.gc-zone-label{fill:#c7d6e8;font-size:12.5px;font-weight:700;letter-spacing:2.5px;text-anchor:middle}
+.gc-ground{stroke:rgba(255,255,255,.25);stroke-width:2}
 .gc-plate{fill:#e8eff7}
-.gc-shadow{fill:rgba(0,0,0,.35)}
-.gc-batter-body{fill:#c9d9ec}
+.gc-plate-shadow{fill:rgba(0,0,0,.3)}
+.gc-shadow{fill:rgba(0,0,0,.4)}
 .gc-batter-accent{fill:var(--gc-team,#ce1126)}
-.gc-limb{stroke:#c9d9ec;stroke-linecap:round;stroke-linejoin:round;fill:none}
-.gc-bat{stroke:#e0aa6e;stroke-linecap:round;fill:none}
-.gc-pitch-num{fill:#fff;font-size:12px;font-weight:800;text-anchor:middle;dominant-baseline:central;pointer-events:none}
-.gc-pitch-dot{stroke:#fff;stroke-width:2}
-.gc-last-ring{fill:none;stroke:#fff;stroke-width:2;stroke-dasharray:4 4;opacity:.9}
+.gc-stop-team{stop-color:var(--gc-team,#ce1126)}
+.gc-stop-team-dark{stop-color:var(--gc-team,#ce1126);stop-color:color-mix(in srgb,var(--gc-team,#ce1126) 48%,#000)}
+.gc-stop-team-light{stop-color:var(--gc-team,#ce1126);stop-color:color-mix(in srgb,var(--gc-team,#ce1126) 55%,#fff)}
+.gc-pitch-num{fill:#fff;font-size:14px;font-weight:800;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.gc-pitch-dot{stroke:#fff;stroke-width:2.5}
+.gc-last-ring{fill:none;stroke:#fff;stroke-width:2.2;stroke-dasharray:5 4;opacity:.95}
 .gc-legend{display:flex;flex-wrap:wrap;gap:5px 14px;justify-content:center;color:#c7d6e8;font-size:12.5px;margin:2px 0 4px}
 .gc-legend .gc-key{display:inline-flex;align-items:center;gap:6px}
 .gc-legend .gc-dot{width:11px;height:11px;border-radius:50%;flex:none;border:1.5px solid #fff}
@@ -1743,9 +1744,10 @@ function renderScorebug(idx, g, feed){
 
 /* ================= GameCast =================
    Vista del turno actual con el mismo feed del marcador: la zona
-   de strike con cada picheo numerado donde cayó (coordenadas pX y
-   pZ en pies), la silueta del bateador según su lado (zurdo o
-   derecho) y la lista de picheos con tipo, velocidad y resultado.
+   de strike amplia con cada picheo numerado donde cayó
+   (coordenadas pX y pZ en pies), el bateador con volumen según su
+   lado (zurdo o derecho) y la lista de picheos con tipo,
+   velocidad y resultado.
    Se refresca con el mismo ritmo del marcador; al cambiar el
    bateador, el turno nuevo trae sus propios picheos. Antes del
    juego o sin turno activo se muestra el aviso, nunca picheos
@@ -1791,32 +1793,116 @@ function gcResultInfo(details){
   if (code === 'H') return { label:'Pelotazo', kind:'hbp' };
   return { label:'Picheo', kind:'foul' };
 }
-/* Silueta del bateador en guardia. El derecho va a la izquierda de
-   la zona y el zurdo a la derecha, espejado, como en la vista de
-   la zona de strike. */
-function gcBatterSVG(side){
-  var mirror = side === 'L' ? ' transform="translate(360 0) scale(-1 1)"' : '';
-  return '<g' + mirror + ' aria-hidden="true">' +
-    '<ellipse class="gc-shadow" cx="62" cy="294" rx="34" ry="6"/>' +
-    '<line class="gc-bat" x1="81" y1="154" x2="36" y2="72" stroke-width="8"/>' +
-    '<line class="gc-bat" x1="51" y1="101" x2="36" y2="72" stroke-width="13"/>' +
-    '<path class="gc-limb" stroke-width="15" d="M70 212 L85 247 L81 288"/>' +
-    '<path class="gc-limb" stroke-width="15" d="M54 212 L42 248 L49 288"/>' +
-    '<ellipse class="gc-batter-accent" cx="84" cy="291" rx="11" ry="5"/>' +
-    '<ellipse class="gc-batter-accent" cx="50" cy="291" rx="11" ry="5"/>' +
-    '<path class="gc-batter-body" d="M47 149 Q62 141 77 149 L73 215 Q62 221 51 215 Z"/>' +
-    '<rect class="gc-batter-accent" x="51" y="205" width="22" height="7" rx="3"/>' +
-    '<path class="gc-limb" stroke-width="12" d="M52 158 L63 183 L78 156"/>' +
-    '<path class="gc-limb" stroke-width="12" d="M72 157 L86 176 L81 153"/>' +
-    '<circle class="gc-batter-body" cx="80" cy="153" r="8"/>' +
-    '<circle class="gc-batter-body" cx="62" cy="124" r="17"/>' +
-    '<path class="gc-batter-accent" d="M44 124 a18 18 0 0 1 36 0 l11 3 q1 4 -4 4 l-43 0 q-3 -3 0 -7 Z"/>' +
+/* Bateador en guardia con volumen: degradados de luz y sombra en
+   el uniforme, el casco, la piel y el bate, con los colores del
+   equipo que batea. El derecho va a la izquierda de la zona y el
+   zurdo a la derecha, espejado, como en la vista de la zona de
+   strike. Los degradados llevan el número de pantalla (uid) para
+   que cada GameCast use los suyos. */
+function gcBatterDefs(uid){
+  return '<defs>' +
+    '<radialGradient id="gc-skin-' + uid + '" cx="0.68" cy="0.28" r="0.95">' +
+      '<stop offset="0" stop-color="#eeb98f"/><stop offset="0.55" stop-color="#c07a4e"/>' +
+      '<stop offset="1" stop-color="#87502d"/></radialGradient>' +
+    '<linearGradient id="gc-skin-dark-' + uid + '" x1="0" y1="0" x2="1" y2="1">' +
+      '<stop offset="0" stop-color="#b57a52"/><stop offset="1" stop-color="#754322"/></linearGradient>' +
+    '<linearGradient id="gc-jersey-' + uid + '" x1="1" y1="0" x2="0" y2="1">' +
+      '<stop offset="0" stop-color="#ffffff"/><stop offset="0.55" stop-color="#dde6f0"/>' +
+      '<stop offset="1" stop-color="#8fa5ba"/></linearGradient>' +
+    '<linearGradient id="gc-pants-' + uid + '" x1="1" y1="0" x2="0" y2="1">' +
+      '<stop offset="0" stop-color="#f6f9fc"/><stop offset="0.55" stop-color="#c3d0de"/>' +
+      '<stop offset="1" stop-color="#7e93a9"/></linearGradient>' +
+    '<linearGradient id="gc-pants-dark-' + uid + '" x1="1" y1="0" x2="0" y2="1">' +
+      '<stop offset="0" stop-color="#c9d4e2"/><stop offset="0.55" stop-color="#8ba0b5"/>' +
+      '<stop offset="1" stop-color="#5d7288"/></linearGradient>' +
+    '<linearGradient id="gc-team-' + uid + '" x1="0.85" y1="0" x2="0.1" y2="1">' +
+      '<stop offset="0" class="gc-stop-team-light"/><stop offset="0.5" class="gc-stop-team"/>' +
+      '<stop offset="1" class="gc-stop-team-dark"/></linearGradient>' +
+    '<linearGradient id="gc-team-dark-' + uid + '" x1="0.85" y1="0" x2="0.1" y2="1">' +
+      '<stop offset="0" class="gc-stop-team"/><stop offset="1" class="gc-stop-team-dark"/></linearGradient>' +
+    '<linearGradient id="gc-bat-' + uid + '" x1="0" y1="0" x2="1" y2="0.35">' +
+      '<stop offset="0" stop-color="#f2c78c"/><stop offset="0.55" stop-color="#c98d4e"/>' +
+      '<stop offset="1" stop-color="#855726"/></linearGradient>' +
+    '<linearGradient id="gc-glove-' + uid + '" x1="0.8" y1="0" x2="0.1" y2="1">' +
+      '<stop offset="0" stop-color="#ffffff"/><stop offset="0.6" stop-color="#cbd5e1"/>' +
+      '<stop offset="1" stop-color="#8496ab"/></linearGradient>' +
+    '<linearGradient id="gc-cleat-' + uid + '" x1="0" y1="0" x2="0" y2="1">' +
+      '<stop offset="0" stop-color="#3b4c63"/><stop offset="1" stop-color="#0d1626"/></linearGradient>' +
+    '<filter id="gc-soft-' + uid + '" x="-25%" y="-15%" width="150%" height="135%">' +
+      '<feDropShadow dx="4" dy="5" stdDeviation="4" flood-color="#000000" flood-opacity="0.38"/></filter>' +
+    '</defs>';
+}
+function gcBatterSVG(side, uid){
+  var mirror = side === 'L' ? ' transform="translate(400 0) scale(-1 1)"' : '';
+  var u = '-' + uid;
+  return '<ellipse class="gc-shadow" cx="' + (side === 'L' ? 312 : 88) +
+      '" cy="345" rx="60" ry="8"/>' +
+    '<g' + mirror + ' filter="url(#gc-soft' + u + ')" aria-hidden="true">' +
+    /* bate, detrás de la cabeza y de las manos */
+    '<path fill="url(#gc-bat' + u + ')" d="M31 31 Q24 27 17 37 L32 69 L63 133 L69 131 L44 63 Z"/>' +
+    '<path d="M29 40 L59 121" stroke="rgba(255,240,210,.55)" stroke-width="3" stroke-linecap="round" fill="none"/>' +
+    '<path d="M36 44 L64 118" stroke="rgba(90,52,18,.45)" stroke-width="2" stroke-linecap="round" fill="none"/>' +
+    '<ellipse cx="67" cy="135" rx="6" ry="4" transform="rotate(-65 67 135)" fill="#6e451d"/>' +
+    /* pierna trasera, en sombra */
+    '<path fill="url(#gc-pants-dark' + u + ')" d="M68 198 L94 206 L72 252 L64 326 L44 326 L46 254 Z"/>' +
+    '<path d="M52 214 L54 252 L52 320" stroke="rgba(10,25,45,.35)" stroke-width="4" fill="none"/>' +
+    /* pierna delantera, con la franja del equipo */
+    '<path fill="url(#gc-pants' + u + ')" d="M90 200 L116 204 L132 248 L126 326 L104 326 L106 252 Z"/>' +
+    '<path d="M118 208 L128 248 L122 322" stroke="var(--gc-team,#ce1126)" stroke-width="4" fill="none" opacity="0.85"/>' +
+    '<path d="M108 216 L112 252 L110 320" stroke="rgba(255,255,255,.6)" stroke-width="3" fill="none"/>' +
+    '<ellipse cx="119" cy="250" rx="9" ry="7" fill="rgba(10,25,45,.16)"/>' +
+    /* spikes */
+    '<path fill="url(#gc-cleat' + u + ')" d="M44 324 L64 324 L68 336 Q68 342 60 342 L36 342 Q30 342 32 334 Z"/>' +
+    '<path fill="url(#gc-cleat' + u + ')" d="M104 324 L126 324 L136 335 Q138 342 130 342 L102 342 Q96 342 98 333 Z"/>' +
+    '<path d="M34 338 L66 338 M100 338 L134 338" stroke="rgba(255,255,255,.55)" stroke-width="2.5"/>' +
+    '<path d="M40 332 Q52 328 62 331 M106 332 Q120 328 131 332" stroke="var(--gc-team,#ce1126)" stroke-width="3" fill="none"/>' +
+    /* brazo trasero */
+    '<path d="M78 150 Q58 168 63 141" stroke="url(#gc-skin-dark' + u + ')" stroke-width="14" stroke-linecap="round" fill="none"/>' +
+    /* torso: camiseta con luz, sombra lateral y ribete */
+    '<path fill="url(#gc-jersey' + u + ')" d="M72 132 Q74 120 92 118 L108 122 Q120 126 118 140 L112 206 Q111 216 100 217 L82 217 Q71 216 70 205 L68 148 Q68 138 72 132 Z"/>' +
+    '<path d="M70 140 L72 205 Q73 213 80 215 L84 215 L80 128 Q71 130 70 140 Z" fill="rgba(10,35,70,.28)"/>' +
+    '<path d="M94 124 Q96 165 94 210" stroke="var(--gc-team,#ce1126)" stroke-width="2.5" fill="none" opacity="0.85"/>' +
+    '<circle cx="95" cy="146" r="1.8" fill="#5d7288"/><circle cx="95" cy="168" r="1.8" fill="#5d7288"/>' +
+    '<circle cx="94" cy="190" r="1.8" fill="#5d7288"/>' +
+    /* mangas del equipo */
+    '<path fill="url(#gc-team-dark' + u + ')" d="M70 128 L88 122 L90 148 L70 152 Z"/>' +
+    '<path fill="url(#gc-team' + u + ')" d="M104 124 L122 136 L116 161 L98 152 Z"/>' +
+    '<path d="M107 128 L119 138" stroke="rgba(255,255,255,.55)" stroke-width="3" stroke-linecap="round"/>' +
+    /* brazo delantero, flexionado hacia el bate */
+    '<path d="M108 154 Q92 174 73 146" stroke="url(#gc-skin' + u + ')" stroke-width="15" stroke-linecap="round" fill="none"/>' +
+    '<path d="M104 150 Q92 166 78 146" stroke="rgba(255,225,195,.5)" stroke-width="4" stroke-linecap="round" fill="none"/>' +
+    /* correa */
+    '<rect x="70" y="205" width="42" height="11" rx="3" fill="#17263a"/>' +
+    '<rect x="88" y="207.5" width="10" height="6" rx="1.5" fill="#c7d6e8"/>' +
+    /* cuello y cabeza */
+    '<path fill="url(#gc-skin-dark' + u + ')" d="M88 104 L104 104 L105 124 Q96 130 87 123 Z"/>' +
+    '<ellipse cx="96" cy="94" rx="19" ry="22" fill="url(#gc-skin' + u + ')"/>' +
+    '<path d="M84 108 Q92 118 104 114 Q94 122 85 115 Z" fill="rgba(90,45,20,.35)"/>' +
+    '<circle cx="87" cy="99" r="4.5" fill="url(#gc-skin-dark' + u + ')"/>' +
+    '<ellipse cx="107" cy="94" rx="2.2" ry="3" fill="#241610"/>' +
+    '<path d="M102 87 Q108 85 112 88" stroke="#3a2415" stroke-width="2.4" stroke-linecap="round" fill="none"/>' +
+    '<path d="M114 96 Q119 101 114 105" stroke="rgba(90,45,20,.6)" stroke-width="2.2" stroke-linecap="round" fill="none"/>' +
+    '<path d="M104 110 Q109 112 113 110" stroke="rgba(90,45,20,.65)" stroke-width="2.2" stroke-linecap="round" fill="none"/>' +
+    /* casco con orejera y visera, colores del equipo */
+    '<path fill="url(#gc-team' + u + ')" d="M76 95 Q73 66 97 63 Q119 65 119 88 L119 95 Z"/>' +
+    '<path d="M84 77 Q94 68 107 72" stroke="rgba(255,255,255,.65)" stroke-width="4" stroke-linecap="round" fill="none"/>' +
+    '<path fill="url(#gc-team-dark' + u + ')" d="M112 87 L135 91 Q137 97 130 98 L112 96 Z"/>' +
+    '<path fill="url(#gc-team' + u + ')" d="M77 88 L96 88 L94 111 Q83 115 77 104 Z"/>' +
+    '<circle cx="86" cy="99" r="4" fill="rgba(0,0,0,.4)"/>' +
+    /* guantines agarrando el bate */
+    '<ellipse cx="64" cy="139" rx="10" ry="8" transform="rotate(-65 64 139)" fill="url(#gc-glove' + u + ')"/>' +
+    '<ellipse cx="70" cy="129" rx="10" ry="8" transform="rotate(-65 70 129)" fill="url(#gc-glove' + u + ')"/>' +
+    '<path d="M63 123 L74 132 M58 133 L69 142" stroke="rgba(70,90,115,.55)" stroke-width="2"/>' +
+    '<rect x="72" y="138" width="11" height="6" rx="2" transform="rotate(38 77 141)" fill="var(--gc-team,#ce1126)"/>' +
     '</g>';
 }
-function gcZoneSVG(pitches, side){
-  var cx = 180, groundY = 292, scaleX = 58, scaleY = 52;
-  function X(pX){ return Math.max(17, Math.min(343, cx + pX * scaleX)); }
-  function Y(pZ){ return Math.max(19, Math.min(303, groundY - pZ * scaleY)); }
+/* La zona ocupa buena parte del panel (escala amplia en pies) y
+   se corre al lado contrario del bateador, para que se aprecie
+   bien dónde cae cada lanzamiento. */
+function gcZoneSVG(pitches, side, uid){
+  var cx = side === 'L' ? 155 : 245, groundY = 340, scaleX = 88, scaleY = 76;
+  function X(pX){ return Math.max(18, Math.min(382, cx + pX * scaleX)); }
+  function Y(pZ){ return Math.max(18, Math.min(350, groundY - pZ * scaleY)); }
   var zoneTop = 3.35, zoneBottom = 1.55;
   for (var i = pitches.length - 1; i >= 0; i--){
     var pd = pitches[i].pitchData;
@@ -1824,12 +1910,13 @@ function gcZoneSVG(pitches, side){
       zoneTop = pd.strikeZoneTop; zoneBottom = pd.strikeZoneBottom; break;
     }
   }
-  var zx = X(-0.71), zw = 1.42 * scaleX, zy = Y(zoneTop), zh = Y(zoneBottom) - zy;
-  var svg = '<svg class="gc-svg" viewBox="0 0 360 320" role="img" aria-label="Zona de strike con ' +
+  var zx = cx - 0.71 * scaleX, zw = 1.42 * scaleX, zy = Y(zoneTop), zh = Y(zoneBottom) - zy;
+  var svg = '<svg class="gc-svg" viewBox="0 0 400 380" role="img" aria-label="Zona de strike con ' +
     pitches.length + (pitches.length === 1 ? ' picheo' : ' picheos') + ' del turno">';
-  svg += '<line class="gc-ground" x1="14" y1="' + groundY + '" x2="346" y2="' + groundY + '"/>';
-  svg += gcBatterSVG(side);
-  svg += '<text class="gc-zone-label" x="' + cx + '" y="' + (zy - 12) + '">ZONA DE STRIKE</text>';
+  svg += gcBatterDefs(uid);
+  svg += '<line class="gc-ground" x1="12" y1="' + groundY + '" x2="388" y2="' + groundY + '"/>';
+  svg += gcBatterSVG(side, uid);
+  svg += '<text class="gc-zone-label" x="' + cx + '" y="' + (zy - 14) + '">ZONA DE STRIKE</text>';
   svg += '<rect class="gc-zone" x="' + zx + '" y="' + zy + '" width="' + zw + '" height="' + zh + '"/>';
   for (var t = 1; t < 3; t++){
     svg += '<line class="gc-zone-grid" x1="' + (zx + zw * t / 3) + '" y1="' + zy +
@@ -1837,9 +1924,10 @@ function gcZoneSVG(pitches, side){
     svg += '<line class="gc-zone-grid" x1="' + zx + '" y1="' + (zy + zh * t / 3) +
       '" x2="' + (zx + zw) + '" y2="' + (zy + zh * t / 3) + '"/>';
   }
-  svg += '<polygon class="gc-plate" points="' + (cx - 27) + ',' + groundY + ' ' + (cx + 27) + ',' +
-    groundY + ' ' + (cx + 27) + ',' + (groundY + 9) + ' ' + cx + ',' + (groundY + 19) + ' ' +
-    (cx - 27) + ',' + (groundY + 9) + '"/>';
+  svg += '<ellipse class="gc-plate-shadow" cx="' + cx + '" cy="' + (groundY + 15) + '" rx="38" ry="6"/>';
+  svg += '<polygon class="gc-plate" points="' + (cx - 34) + ',' + groundY + ' ' + (cx + 34) + ',' +
+    groundY + ' ' + (cx + 34) + ',' + (groundY + 10) + ' ' + cx + ',' + (groundY + 22) + ' ' +
+    (cx - 34) + ',' + (groundY + 10) + '"/>';
   pitches.forEach(function(p, i){
     var coords = p.pitchData && p.pitchData.coordinates;
     if (!coords || coords.pX === undefined || coords.pZ === undefined) return;
@@ -1847,9 +1935,9 @@ function gcZoneSVG(pitches, side){
     var num = p.pitchNumber || (i + 1);
     var x = X(coords.pX), y = Y(coords.pZ);
     if (i === pitches.length - 1){
-      svg += '<circle class="gc-last-ring" cx="' + x + '" cy="' + y + '" r="18"/>';
+      svg += '<circle class="gc-last-ring" cx="' + x + '" cy="' + y + '" r="22"/>';
     }
-    svg += '<circle class="gc-pitch-dot" cx="' + x + '" cy="' + y + '" r="13" fill="' +
+    svg += '<circle class="gc-pitch-dot" cx="' + x + '" cy="' + y + '" r="15.5" fill="' +
       GC_COLORS[info.kind] + '"/>' +
       '<text class="gc-pitch-num" x="' + x + '" y="' + y + '">' + num + '</text>';
   });
@@ -1928,7 +2016,7 @@ function renderGameCast(idx, g, feed){
     '</div>' +
     '<div class="gc-count"><span class="gc-count-num">' + balls + '-' + strikes + '</span>' +
       '<span class="gc-label">Cuenta</span></div></div>' +
-    gcZoneSVG(pitches, side) +
+    gcZoneSVG(pitches, side, idx) +
     '<div class="gc-legend">' + legend + '</div>' +
     listHTML;
 }
