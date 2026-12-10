@@ -1613,11 +1613,18 @@ function buildScreens(day){
       var open = gcPanel.hidden;
       gcPanel.hidden = !open;
       gcBtn.setAttribute("aria-expanded", open ? "true" : "false");
+      /* Al abrir o cerrar, el ritmo de refresco se reajusta de
+         inmediato: 5 segundos con un GameCast abierto en un juego
+         en vivo, 10 con todos cerrados. */
+      if (typeof adjustScoreTimer === "function") adjustScoreTimer();
       /* Al abrir, se pide el feed de una vez para ver el turno
          actual sin esperar la próxima actualización. */
       if (open && typeof liveGames !== "undefined" && liveGames[idx]){
-        if (liveGames[idx].gamePk && !liveGames[idx].done) fetchFeed(liveGames[idx]);
-        else if (!liveGames[idx].gamePk) fetchSchedule();
+        if (liveGames[idx].gamePk && !liveGames[idx].done) fetchFeed(liveGames[idx], true);
+        else if (!liveGames[idx].gamePk){
+          liveGames[idx].forceNextRender = true;
+          fetchSchedule();
+        }
       }
     });
 
@@ -1645,7 +1652,9 @@ window.onYouTubeIframeAPIReady = function(){
    Datos oficiales de la LIDOM vía MLB Stats API (pública, CORS abierto):
    liga 131, deporte 17 (ligas invernales). Primero se buscan los juegos
    de la fecha mostrada y se emparejan por equipo; luego cada juego se
-   actualiza cada 20 segundos con su feed en vivo: marcador, rombo de
+   actualiza con su feed en vivo (cada 5 segundos si hay un GameCast
+   abierto en un juego en vivo, cada 10 con todos cerrados y cada 30
+   con la pestaña oculta): marcador, rombo de
    bases (ocupada = amarillo), inning, outs, bolas/strikes, base por
    bolas, hits y errores. Antes de comenzar solo se muestra la hora
    programada; nunca se inventa un marcador. */
@@ -2132,21 +2141,74 @@ var FEED_FIELDS = 'gameData,status,abstractGameState,detailedState,liveData,line
   'coordinates,pX,pZ,count,about,inning,halfInning,atBatIndex,result,event,eventType';
 var liveGames = [];
 var scoreTimer = null;
+var scoreTimerDue = 0;
+var scoreRound = null;
+var scheduleRound = null;
+/* Ritmo de refresco según lo que se está mirando: 5 segundos con
+   al menos un GameCast abierto en un juego en vivo (o aún sin
+   estado confirmado), 10 con todos cerrados y 30 con la pestaña
+   oculta. Así un lanzamiento tarda como mucho unos 5 segundos en
+   aparecer en el GameCast abierto, sin pedir el feed de más
+   cuando nadie lo está viendo. */
+function scoreDelay(){
+  if (document.hidden) return 30000;
+  for (var i = 0; i < liveGames.length; i++){
+    var item = liveGames[i];
+    var panel = gamecastEls[i];
+    if (panel && !panel.hidden && !item.done &&
+        item.abstract !== 'Preview' && item.abstract !== 'Final'){
+      return 5000;
+    }
+  }
+  return 10000;
+}
+function clearScoreTimer(){
+  if (scoreTimer){ clearTimeout(scoreTimer); scoreTimer = null; }
+  scoreTimerDue = 0;
+}
+function scheduleScoreRefresh(delay){
+  clearScoreTimer();
+  if (!window.fetch || !liveGames.length ||
+      liveGames.every(function(it){ return it.done; })) return;
+  var wait = delay === undefined ? scoreDelay() : delay;
+  scoreTimerDue = Date.now() + wait;
+  scoreTimer = setTimeout(function(){
+    scoreTimer = null;
+    scoreTimerDue = 0;
+    refreshScores();
+  }, wait);
+}
+/* Al abrir o cerrar un GameCast se reajusta el temporizador ya
+   programado: si la próxima ronda quedaba más lejos que el nuevo
+   ritmo, se adelanta; si ya venía antes, se deja como está y el
+   nuevo ritmo rige desde la ronda siguiente. Con una ronda en
+   curso no hay temporizador que mover: al terminar, esa ronda
+   programa la siguiente con el ritmo vigente. */
+function adjustScoreTimer(){
+  if (!scoreTimer) return;
+  var delay = scoreDelay();
+  if (scoreTimerDue - Date.now() > delay) scheduleScoreRefresh(delay);
+}
 /* Reinicia el seguimiento del marcador para una jornada: al cargar
    y cuando la API trae una jornada distinta a la incrustada. */
 function resetScorebug(day){
+  clearScoreTimer();
+  gcSeenPitch = {};
+  gcSeenOutcome = {};
+  gcConfettiUntil = {};
   liveGames = day.games.map(function(g, idx){
-    return { game:g, idx:idx, gamePk:null, loaded:false, done:false, gcFallbackAt:0 };
+    return { game:g, idx:idx, gamePk:null, loaded:false, done:false,
+      gcFallbackAt:0, abstract:null, fetching:false, fetchPromise:null,
+      forceNextRender:false, lastFeedSignature:null,
+      gcFallbackSignature:null, unavailableShown:false };
   });
-  if (window.fetch && !scoreTimer){
-    scoreTimer = setInterval(refreshScores, 20000);
-  }
+  scheduleScoreRefresh();
 }
 resetScorebug(currentDay);
 function fetchJSON(url){
   /* Con tiempo límite: una petición colgada no debe dejar el
-     estado viejo en pantalla; al vencer, el ciclo de 20 segundos
-     reintenta la consulta del feed en vivo. */
+     estado viejo en pantalla; al vencer, la próxima ronda de
+     refresco reintenta la consulta del feed en vivo. */
   var opts = { cache:'no-store' }, timer = null;
   if (window.AbortController){
     var ctrl = new AbortController();
@@ -2166,11 +2228,13 @@ function markUnavailable(item){
   /* Si todavía no hay datos del feed, o lo que se ve es el estado
      previo («Inicia a las…»), un fallo de red no deja ese estado
      viejo como si fuera el actual: se avisa que se está
-     reintentando (la consulta se repite cada 20 segundos) y el
+     reintentando (la consulta se repite en la próxima ronda) y el
      estado real llega del feed en vivo en cuanto responda. Un
      marcador en vivo ya cargado se conserva hasta la próxima
-     respuesta, para no borrarlo por un fallo pasajero. */
-  if (!item.loaded || (sp && sp.stateKind === 'pre')){
+     respuesta, para no borrarlo por un fallo pasajero. El aviso
+     se escribe una sola vez, no en cada reintento fallido. */
+  if ((!item.loaded || (sp && sp.stateKind === 'pre')) && !item.unavailableShown){
+    item.unavailableShown = true;
     scorebugEls[item.idx].innerHTML = pregameHTML(item.game,
       'Marcador no disponible por ahora', 'Reintentando la conexión…');
     scorebugEls[item.idx].setAttribute('aria-label',
@@ -2179,83 +2243,154 @@ function markUnavailable(item){
   }
 }
 function stopScorePollingIfDone(){
-  if (scoreTimer && liveGames.every(function(it){ return it.done; })){
-    clearInterval(scoreTimer);
-    scoreTimer = null;
+  if (liveGames.length && liveGames.every(function(it){ return it.done; })){
+    clearScoreTimer();
   }
 }
-function fetchFeed(item){
-  if (!item.gamePk || item.done) return;
-  fetchJSON('https://statsapi.mlb.com/api/v1.1/game/' + item.gamePk + '/feed/live?fields=' + FEED_FIELDS)
+function fetchFeed(item, force){
+  if (force) item.forceNextRender = true;
+  if (!item.gamePk || item.done) return null;
+  /* Sin duplicados: si este juego ya tiene una petición en curso
+     (la ronda de refresco, la apertura del GameCast…), se comparte
+     esa misma respuesta en vez de pedir el feed otra vez. */
+  if (item.fetching) return item.fetchPromise;
+  item.fetching = true;
+  item.fetchPromise = fetchJSON('https://statsapi.mlb.com/api/v1.1/game/' + item.gamePk + '/feed/live?fields=' + FEED_FIELDS)
     .then(function(feed){
-      if (liveGames[item.idx] !== item) return;
-      var state = renderScorebug(item.idx, item.game, feed);
-      renderGameCast(item.idx, item.game, feed);
-      item.loaded = true;
-      if (state === 'done') item.done = true;
-      stopScorePollingIfDone();
-      /* Si el feed no trae el turno actual pero el juego ya empezó,
-         se pide una vez el historial para usar el último turno. */
+      if (liveGames[item.idx] !== item) return null;
+      var forceRender = item.forceNextRender;
+      item.forceNextRender = false;
       var plays = feed.liveData && feed.liveData.plays;
       var abstract = feed.gameData && feed.gameData.status &&
         feed.gameData.status.abstractGameState;
+      item.abstract = abstract || item.abstract;
+      item.unavailableShown = false;
+      /* Sin re-render idéntico: el feed ya viene filtrado a los
+         campos que se pintan (marcador, turno, conteo y
+         lanzamientos), así que si la respuesta es la misma que la
+         anterior no se reescribe el marcador ni el GameCast y no
+         se reinician sus animaciones. Al abrir el GameCast sí se
+         repinta (forceRender) para que el último lanzamiento
+         entre volando aunque el feed no haya cambiado. */
+      var signature = item.game.away + '|' + item.game.home + '|' +
+        item.game.time + '|' + JSON.stringify(feed);
+      var unchanged = item.loaded && item.lastFeedSignature === signature;
+      if (!unchanged){
+        var state = renderScorebug(item.idx, item.game, feed);
+        if (state === 'done') item.done = true;
+      }
+      /* Si el feed no trae el turno actual y ya se pintó el último
+         turno desde el historial, no se pisa con el aviso. */
+      var keepFallback = abstract && abstract !== 'Preview' &&
+        !(plays && plays.currentPlay) && item.gcFallbackSignature;
+      if ((!unchanged || forceRender) && !keepFallback){
+        renderGameCast(item.idx, item.game, feed);
+      }
+      item.lastFeedSignature = signature;
+      item.loaded = true;
+      stopScorePollingIfDone();
+      /* Si el feed no trae el turno actual pero el juego ya empezó,
+         se pide el historial para usar el último turno: como mucho
+         una vez por minuto, o al abrir el GameCast. */
       if (abstract && abstract !== 'Preview' && !(plays && plays.currentPlay) &&
-          Date.now() - item.gcFallbackAt > 55000){
+          (forceRender || Date.now() - item.gcFallbackAt > 55000)){
         item.gcFallbackAt = Date.now();
-        fetchJSON('https://statsapi.mlb.com/api/v1.1/game/' + item.gamePk +
+        return fetchJSON('https://statsapi.mlb.com/api/v1.1/game/' + item.gamePk +
             '/feed/live?fields=' + FEED_FIELDS + ',allPlays')
           .then(function(fullFeed){
             if (liveGames[item.idx] !== item) return;
-            renderGameCast(item.idx, item.game, fullFeed);
+            var fallbackSignature = JSON.stringify(fullFeed);
+            if (forceRender || item.gcFallbackSignature !== fallbackSignature){
+              renderGameCast(item.idx, item.game, fullFeed);
+            }
+            item.gcFallbackSignature = fallbackSignature;
           })
           .catch(function(){ /* se queda el aviso del GameCast */ });
       }
+      return null;
     })
-    .catch(function(){ markUnavailable(item); });
+    .catch(function(){ markUnavailable(item); })
+    .then(function(){
+      item.fetching = false;
+      item.fetchPromise = null;
+    });
+  return item.fetchPromise;
 }
 function fetchSchedule(){
   var dayDate = currentDay.date;
   var items = liveGames;
-  fetchJSON('https://statsapi.mlb.com/api/v1/schedule?sportId=17&leagueId=131&date=' + dayDate)
+  /* Sin solapes: una sola consulta del calendario en curso por
+     jornada; quien la pida mientras tanto comparte la respuesta. */
+  if (scheduleRound && scheduleRound.items === items) return scheduleRound.promise;
+  var round = { items:items, promise:null };
+  scheduleRound = round;
+  round.promise = fetchJSON('https://statsapi.mlb.com/api/v1/schedule?sportId=17&leagueId=131&date=' + dayDate)
     .then(function(data){
-      if (currentDay.date !== dayDate || liveGames !== items) return;
+      if (currentDay.date !== dayDate || liveGames !== items) return null;
       var games = [];
       (data.dates || []).forEach(function(day){ games = games.concat(day.games || []); });
-      items.forEach(function(item){
-        if (item.done) return;
+      var pending = items.map(function(item){
+        if (item.done) return null;
         var match = games.filter(function(apiGame){
           return apiGame.teams.away.team.id === TEAMS[item.game.away].apiId &&
                  apiGame.teams.home.team.id === TEAMS[item.game.home].apiId;
         })[0];
         if (match){
           item.gamePk = match.gamePk;
+          item.abstract = (match.status && match.status.abstractGameState) || item.abstract;
           /* El estado del calendario ya corrige la insignia; el
-             feed lo sigue refrescando cada 20 segundos. */
+             feed lo sigue refrescando en cada ronda. */
           updateScreenState(item.idx, item.game, match.status,
             match.teams.away.score, match.teams.home.score);
-          fetchFeed(item);
-        } else {
-          markUnavailable(item);
+          return fetchFeed(item);
         }
+        markUnavailable(item);
+        return null;
       });
+      return Promise.all(pending);
     })
-    .catch(function(){ items.forEach(markUnavailable); });
+    .catch(function(){ items.forEach(markUnavailable); })
+    .then(function(){
+      if (scheduleRound === round) scheduleRound = null;
+    });
+  return round.promise;
 }
 function refreshScores(){
-  /* Sin saltarse el ciclo por pestaña oculta: el estado sale del
-     feed en vivo y la consulta se reintenta cada 20 segundos,
-     también tras un fallo de red. */
-  if (window.fetch && !scoreTimer &&
-      liveGames.some(function(it){ return !it.done; })){
-    scoreTimer = setInterval(refreshScores, 20000);
+  if (!window.fetch) return null;
+  /* Sin solapes: si la ronda de esta jornada sigue en curso, este
+     ciclo se salta; al terminar, esa ronda programa la siguiente
+     con el ritmo vigente (5, 10 o 30 segundos según el GameCast
+     abierto y la pestaña). Una jornada nueva sí arranca su ronda
+     aunque la anterior aún no haya respondido. */
+  if (scoreRound && scoreRound.items === liveGames) return scoreRound.promise;
+  clearScoreTimer();
+  var startedAt = Date.now();
+  var round = { items:liveGames, promise:null };
+  scoreRound = round;
+  var pending;
+  if (liveGames.some(function(it){ return !it.gamePk && !it.done; })){
+    pending = fetchSchedule();
+  } else {
+    /* Los tres feeds se piden en paralelo y cada respuesta pinta
+       su marcador y su GameCast a la vez. */
+    pending = Promise.all(liveGames.map(function(item){ return fetchFeed(item); }));
   }
-  if (liveGames.some(function(it){ return !it.gamePk && !it.done; })) fetchSchedule();
-  else liveGames.forEach(fetchFeed);
+  round.promise = Promise.resolve(pending).then(function(){
+    if (scoreRound !== round) return;
+    scoreRound = null;
+    /* La próxima ronda vence al cumplirse el ritmo desde que esta
+       empezó; si la red tardó más, sale de inmediato al terminar. */
+    scheduleScoreRefresh(Math.max(0, scoreDelay() - (Date.now() - startedAt)));
+  });
+  return round.promise;
 }
 if (window.fetch){
   refreshScores();
   document.addEventListener('visibilitychange', function(){
+    /* Al volver se refresca de una vez; al ocultar la pestaña el
+       ritmo baja a 30 segundos. */
     if (!document.hidden) refreshScores();
+    else scheduleScoreRefresh(30000);
   });
 }
 
