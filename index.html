@@ -1614,8 +1614,8 @@ function buildScreens(day){
       gcPanel.hidden = !open;
       gcBtn.setAttribute("aria-expanded", open ? "true" : "false");
       /* Al abrir o cerrar, el ritmo de refresco se reajusta de
-         inmediato: 5 segundos con un GameCast abierto en un juego
-         en vivo, 10 con todos cerrados. */
+         inmediato: 2 segundos con un GameCast abierto en un juego
+         en vivo, 5 con todos cerrados. */
       if (typeof adjustScoreTimer === "function") adjustScoreTimer();
       /* Al abrir, se pide el feed de una vez para ver el turno
          actual sin esperar la próxima actualización. */
@@ -1652,8 +1652,8 @@ window.onYouTubeIframeAPIReady = function(){
    Datos oficiales de la LIDOM vía MLB Stats API (pública, CORS abierto):
    liga 131, deporte 17 (ligas invernales). Primero se buscan los juegos
    de la fecha mostrada y se emparejan por equipo; luego cada juego se
-   actualiza con su feed en vivo (cada 5 segundos si hay un GameCast
-   abierto en un juego en vivo, cada 10 con todos cerrados y cada 30
+   actualiza con su feed en vivo (cada 2 segundos si hay un GameCast
+   abierto en un juego en vivo, cada 5 con todos cerrados y cada 30
    con la pestaña oculta): marcador, rombo de
    bases (ocupada = amarillo), inning, outs, bolas/strikes, base por
    bolas, hits y errores. Antes de comenzar solo se muestra la hora
@@ -2144,10 +2144,10 @@ var scoreTimer = null;
 var scoreTimerDue = 0;
 var scoreRound = null;
 var scheduleRound = null;
-/* Ritmo de refresco según lo que se está mirando: 5 segundos con
+/* Ritmo de refresco según lo que se está mirando: 2 segundos con
    al menos un GameCast abierto en un juego en vivo (o aún sin
-   estado confirmado), 10 con todos cerrados y 30 con la pestaña
-   oculta. Así un lanzamiento tarda como mucho unos 5 segundos en
+   estado confirmado), 5 con todos cerrados y 30 con la pestaña
+   oculta. Así un lanzamiento tarda como mucho unos 2 segundos en
    aparecer en el GameCast abierto, sin pedir el feed de más
    cuando nadie lo está viendo. */
 function scoreDelay(){
@@ -2157,10 +2157,10 @@ function scoreDelay(){
     var panel = gamecastEls[i];
     if (panel && !panel.hidden && !item.done &&
         item.abstract !== 'Preview' && item.abstract !== 'Final'){
-      return 5000;
+      return 2000;
     }
   }
-  return 10000;
+  return 5000;
 }
 function clearScoreTimer(){
   if (scoreTimer){ clearTimeout(scoreTimer); scoreTimer = null; }
@@ -2359,7 +2359,7 @@ function refreshScores(){
   if (!window.fetch) return null;
   /* Sin solapes: si la ronda de esta jornada sigue en curso, este
      ciclo se salta; al terminar, esa ronda programa la siguiente
-     con el ritmo vigente (5, 10 o 30 segundos según el GameCast
+     con el ritmo vigente (2, 5 o 30 segundos según el GameCast
      abierto y la pestaña). Una jornada nueva sí arranca su ronda
      aunque la anterior aún no haya respondido. */
   if (scoreRound && scoreRound.items === liveGames) return scoreRound.promise;
