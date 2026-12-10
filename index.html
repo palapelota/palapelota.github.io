@@ -844,10 +844,12 @@ footer p{margin:12px 2px 0}
    Cada pantalla intenta reproducir el en vivo dentro de la página:
    primero la inserción normal de YouTube y, si el reproductor da
    error, reintenta alternando youtube.com y youtube-nocookie.com,
-   y entre el video directo del juego y el en vivo del canal
-   (embed/live_stream?channel=ID), esperando al menos 20 segundos
-   por intento antes de reintentar. Cuando se conoce el video del
-   juego (videoId en el calendario) se empieza por ese video.
+   esperando al menos 20 segundos por intento antes de reintentar.
+   Cuando se conoce el video del juego (videoId en el calendario)
+   todos los intentos usan solo ese video directo, nunca el
+   en vivo genérico del canal (embed/live_stream?channel=ID),
+   porque ese genérico puede resolver a otra transmisión del
+   canal; el genérico queda solo para cuando no se conoce videoId.
    Antes del juego, y si ninguna inserción funciona, la pantalla
    muestra la escena de mascotas de los dos equipos; el enlace al
    en vivo de YouTube queda discreto al pie de cada pantalla. */
@@ -1019,10 +1021,11 @@ function mascotSceneHTML(g){
    local de un juego de la jornada con video conocido, se usa ese
    video; si no, el en vivo del canal. Devuelve los intentos de
    inserción y la URL del en vivo para el enlace discreto al pie de
-   la pantalla. Los intentos alternan el anfitrión (youtube.com y
-   youtube-nocookie.com) y la fuente (el video directo de hoy y el
-   live_stream del canal): video en youtube.com, video en
-   nocookie, live_stream en youtube.com y live_stream en nocookie.
+   la pantalla. Cuando se conoce el videoId directo del juego, los
+   intentos usan solo ese video, alternando el anfitrión
+   (youtube.com y youtube-nocookie.com); nunca el live_stream
+   genérico del canal, que puede resolver a otra transmisión. El
+   live_stream genérico queda solo para cuando no se conoce videoId.
    El parámetro origin y el referrerpolicy del iframe evitan el
    Error 153 de configuración del reproductor por falta de
    referer. Así un error nunca deja la pantalla sin video a la
@@ -1038,8 +1041,8 @@ function sourceFor(teamKey, g){
       embeds:[
         "https://www.youtube.com/embed/" + known.videoId + "?" + params,
         "https://www.youtube-nocookie.com/embed/" + known.videoId + "?" + params,
-        "https://www.youtube.com/embed/live_stream?channel=" + t.channelId + "&" + params,
-        "https://www.youtube-nocookie.com/embed/live_stream?channel=" + t.channelId + "&" + params
+        "https://www.youtube.com/embed/" + known.videoId + "?" + params,
+        "https://www.youtube-nocookie.com/embed/" + known.videoId + "?" + params
       ],
       watchUrl:"https://www.youtube.com/watch?v=" + known.videoId,
       thumb:known.thumb, title:known.title
@@ -1080,8 +1083,9 @@ document.getElementById("partidosDate").textContent =
    Cada pantalla arranca sola (autoplay con silencio) e intenta
    reproducir el en vivo aquí mismo. Primero se prueba la inserción
    normal y, si el reproductor da error, se reintenta alternando
-   youtube.com y youtube-nocookie.com, y entre el video directo y
-   el live_stream del canal, esperando al menos 20 segundos por
+   youtube.com y youtube-nocookie.com (con videoId conocido, solo
+   ese video directo; sin videoId, el live_stream del canal),
+   esperando al menos 20 segundos por
    intento; antes del juego, y solo si se agotan todos los
    intentos con esas esperas, se ve la escena de mascotas, sin
    ningún texto ni código de error visible. La vigilancia NO cuenta el
