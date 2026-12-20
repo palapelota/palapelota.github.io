@@ -688,7 +688,7 @@ footer p{margin:12px 2px 0}
 
       <section class="panel" id="panel-tabla" role="tabpanel" aria-labelledby="tab-tabla" hidden>
         <h2>Tabla de posiciones</h2>
-        <p class="sub" id="standingsUpdated">Serie regular 2026-27 · actualizada al 8 de diciembre de 2026</p>
+        <p class="sub" id="standingsUpdated">Serie regular 2026-27 · actualizada con los juegos del 19 de diciembre de 2026</p>
         <table>
           <thead>
             <tr><th scope="col">Equipo</th><th scope="col">G</th><th scope="col">P</th><th scope="col">PCT</th><th scope="col">DIF</th><th scope="col">Racha</th></tr>
@@ -930,18 +930,21 @@ var SCHEDULE = [
   ]}
 ];
 
-/* Tabla de posiciones de respaldo, al 9 de diciembre de 2026.
-   Al cargar, la página pide la tabla en vivo a la API de MLB
-   (liga 131) y la reemplaza; estos datos solo se quedan si la
-   petición falla. Igual con el calendario de arriba: se refresca
-   desde la API y lo incrustado es el respaldo. */
+/* Tabla de posiciones de respaldo, tras la jornada del sábado 19
+   de diciembre de 2026 (Toros 12-6 Estrellas, Águilas 10-2 Gigantes
+   y Licey 2-5 Escogido, los tres finales). Al cargar, la página la
+   recalcula en vivo desde los resultados finales de la API de MLB
+   (liga 131; ver «Tabla de posiciones en vivo» más abajo) y la
+   reemplaza; estos datos solo se quedan si la petición falla.
+   Igual con el calendario de arriba: se refresca desde la API y lo
+   incrustado es el respaldo. */
 var STANDINGS = [
-  { team:"estrellas", w:23, l:16, streak:"W1" },
-  { team:"licey",     w:22, l:17, streak:"W2" },
-  { team:"escogido",  w:21, l:18, streak:"L1" },
-  { team:"gigantes",  w:19, l:20, streak:"L2" },
-  { team:"aguilas",   w:17, l:22, streak:"L1" },
-  { team:"toros",     w:15, l:24, streak:"W1" }
+  { team:"estrellas", w:29, l:18, streak:"L2" },
+  { team:"escogido",  w:26, l:21, streak:"W2" },
+  { team:"licey",     w:24, l:23, streak:"L2" },
+  { team:"aguilas",   w:23, l:24, streak:"W2" },
+  { team:"gigantes",  w:21, l:26, streak:"L2" },
+  { team:"toros",     w:18, l:29, streak:"W2" }
 ];
 
 /* Noticias del día: se actualizan cada mañana junto con el calendario
@@ -2571,46 +2574,88 @@ function addDaysISO(iso, days){
   return d.toISOString().slice(0, 10);
 }
 if (window.fetch){
-  /* Tabla de posiciones en vivo */
-  fetchJSON("https://statsapi.mlb.com/api/v1/standings?leagueId=131&season=2026")
+  /* Tabla de posiciones en vivo.
+     OJO, no «simplificar» esto de vuelta al endpoint /standings: ese
+     endpoint de la API se congela varios días (el 19 de diciembre de
+     2026 seguía con la jornada del 16, 45 juegos por equipo, aunque
+     su lastUpdated dijera 20-dic y los juegos del 18 y el 19 ya
+     fueran finales en el schedule). Por eso la tabla se calcula
+     aquí mismo desde los resultados finales del schedule de la misma
+     API oficial, que sí avanza juego a juego. Y hay que deduplicar
+     por gamePk quedándose con la última fecha, porque la API repite
+     los juegos reprogramados (p. ej. 851559 aparece el 21-oct y el
+     16-nov con el mismo 3-2): sin deduplicar, Águilas salía con 49
+     juegos en vez de 47. */
+  var todayParts = TODAY.split("-");
+  var seasonYear = parseInt(todayParts[1], 10) >= 9
+    ? parseInt(todayParts[0], 10) : parseInt(todayParts[0], 10) - 1;
+  fetchJSON("https://statsapi.mlb.com/api/v1/schedule?sportId=17&leagueId=131" +
+      "&startDate=" + seasonYear + "-10-01&endDate=" + TODAY)
     .then(function(data){
-      var records = data.records || [];
-      var rec = null;
-      for (var i = 0; i < records.length; i++){
-        if (records[i].standingsType === "regularSeason"){ rec = records[i]; break; }
-      }
-      if (!rec) rec = records[0];
-      if (!rec || !rec.teamRecords || !rec.teamRecords.length) return;
-      var rows = rec.teamRecords.slice()
-        .sort(function(a, b){ return parseInt(a.leagueRank, 10) - parseInt(b.leagueRank, 10); })
-        .map(function(r){
-          var key = teamKeyByApiId(r.team && r.team.id);
-          if (!key || !r.leagueRecord) return null;
-          return {
-            team:key,
-            w:r.leagueRecord.wins,
-            l:r.leagueRecord.losses,
-            pct:r.leagueRecord.pct,
-            dif:r.leagueGamesBack,
-            streak:r.streak && r.streak.streakCode
+      var byPk = {};
+      (data.dates || []).forEach(function(day){
+        (day.games || []).forEach(function(g){
+          /* Solo serie regular finalizada con marcador: el score
+             numérico en ambos excluye los pospuestos (también vienen
+             como «Final», pero sin marcador) e incluye los que
+             terminaron temprano. */
+          if (g.gameType !== "R") return;
+          if (!g.status || g.status.abstractGameState !== "Final") return;
+          var away = g.teams && g.teams.away, home = g.teams && g.teams.home;
+          if (!away || !home) return;
+          if (typeof away.score !== "number" || typeof home.score !== "number") return;
+          if (away.score === home.score) return; /* no hay empates */
+          var awayKey = teamKeyByApiId(away.team && away.team.id);
+          var homeKey = teamKeyByApiId(home.team && home.team.id);
+          if (!awayKey || !homeKey) return;
+          var prev = byPk[g.gamePk];
+          if (prev && prev.date > day.date) return; /* se queda la última fecha */
+          byPk[g.gamePk] = {
+            date:day.date,
+            when:g.gameDate || day.date,
+            winner:away.score > home.score ? awayKey : homeKey,
+            loser:away.score > home.score ? homeKey : awayKey
           };
-        })
-        .filter(function(r){ return !!r; });
+        });
+      });
+      var games = Object.keys(byPk).map(function(pk){ return byPk[pk]; })
+        .sort(function(a, b){
+          return a.date < b.date ? -1 : a.date > b.date ? 1
+            : a.when < b.when ? -1 : a.when > b.when ? 1 : 0;
+        });
+      if (!games.length) return;
+      var tally = {};
+      function credit(key, result){
+        var t = tally[key] || (tally[key] = { team:key, w:0, l:0, streak:"" });
+        if (result === "W") t.w++; else t.l++;
+        t.streak = t.streak.charAt(0) === result
+          ? result + (parseInt(t.streak.slice(1), 10) + 1) : result + "1";
+      }
+      games.forEach(function(g){ credit(g.winner, "W"); credit(g.loser, "L"); });
+      var rows = Object.keys(tally).map(function(k){ return tally[k]; });
+      /* Tienen que salir exactamente los seis equipos, cada uno con
+         al menos un juego; si no, se queda el respaldo incrustado.
+         Sin pct ni dif: renderStandings() los deriva de w/l. */
       if (rows.length !== Object.keys(TEAMS).length) return;
+      if (rows.some(function(r){ return r.w + r.l < 1; })) return;
+      rows.sort(function(a, b){
+        var pctA = a.w / (a.w + a.l), pctB = b.w / (b.w + b.l);
+        return pctB !== pctA ? pctB - pctA : b.w - a.w;
+      });
       standingsData = rows;
       renderStandings();
       renderNoticias();
-      if (rec.lastUpdated){
-        try {
-          var when = new Intl.DateTimeFormat("es-DO", {
-            timeZone:"America/Santo_Domingo",
-            day:"numeric", month:"long", year:"numeric",
-            hour:"numeric", minute:"2-digit", hour12:true
-          }).format(new Date(rec.lastUpdated));
-          document.getElementById("standingsUpdated").textContent =
-            "Serie regular 2026-27 · Actualizado: " + when;
-        } catch (err){}
-      }
+      /* La etiqueta dice la fecha del último juego final incluido en
+         el cálculo, no la hora de carga: así se nota de inmediato si
+         la fuente vuelve a quedarse atrás. */
+      try {
+        var lastDate = new Intl.DateTimeFormat("es-DO", {
+          day:"numeric", month:"long", year:"numeric"
+        }).format(new Date(games[games.length - 1].date + "T12:00:00"));
+        document.getElementById("standingsUpdated").textContent =
+          "Serie regular " + seasonYear + "-" + String(seasonYear + 1).slice(2) +
+          " · actualizada con los juegos del " + lastDate;
+      } catch (err){}
     })
     .catch(function(){ /* se queda el respaldo incrustado */ });
 
