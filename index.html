@@ -554,6 +554,78 @@ dialog#welcomeDialog::backdrop{background:rgba(0,26,61,.6)}
   .welcome-body{padding:17px 16px 19px}
 }
 
+/* Espacio permanente para descargar la app de Android.
+   Va justo antes de las pantallas, porque abajo de los tres
+   partidos casi nadie llega desde el teléfono y el encabezado ya
+   lleva marca, donación y redes. La franja es compacta, no cambia
+   el tamaño de ningún video y la instalación queda plegada.
+   Desde Android toma los colores fuertes de la página; desde
+   iPhone o computadora queda clara pero discreta, con el enlace
+   listo para copiar. Dentro de la propia app se oculta. */
+.app-strip{margin-top:18px;background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--blue);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+.app-strip[hidden]{display:none}
+.app-strip + .screens-head{margin-top:20px}
+.app-strip-main{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:16px;padding:16px 18px}
+.app-icon{width:58px;height:58px;border-radius:16px;background:var(--surface2);display:grid;place-items:center;flex:none}
+.app-icon svg{width:40px;height:40px}
+.app-icon .antenna{stroke:var(--blue);stroke-width:3;stroke-linecap:round}
+.app-icon .head{fill:var(--blue)}
+.app-icon .eye{fill:#fff}
+.app-icon .body{fill:var(--red)}
+.app-copy{min-width:0}
+.app-kicker{margin:0 0 1px;font-family:"Barlow Condensed",sans-serif;font-size:14px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase;color:var(--accent)}
+.app-copy h2{font-family:"Barlow Condensed",sans-serif;font-size:30px;line-height:1;margin:0;text-transform:uppercase;letter-spacing:.5px;font-weight:800}
+.app-copy p{margin:4px 0 0;color:var(--muted);font-size:15.5px;max-width:720px}
+.app-copy-android{display:none}
+.app-actions{display:flex;align-items:center;gap:10px;flex:none}
+.app-download-btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:52px;background:var(--blue);color:#fff;text-decoration:none;border:2px solid var(--blue);border-radius:11px;padding:11px 18px;font-family:"Barlow Condensed",sans-serif;font-size:21px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;line-height:1;white-space:nowrap}
+.app-download-btn:hover{background:var(--blue-deep);border-color:var(--blue-deep)}
+.app-download-btn svg{width:21px;height:21px;flex:none}
+.app-copy-link-btn{min-height:52px;background:transparent;color:var(--ink);border:2px solid var(--line);border-radius:11px;padding:10px 15px;font-weight:700;cursor:pointer;white-space:nowrap}
+.app-copy-link-btn:hover{border-color:var(--blue)}
+.app-install{border-top:1px solid var(--line)}
+.app-install summary{display:flex;align-items:center;gap:8px;min-height:44px;padding:9px 18px;font-weight:700;cursor:pointer;list-style:none}
+.app-install summary::-webkit-details-marker{display:none}
+.app-install summary:focus-visible,.app-copy-link-btn:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
+.app-install summary::after{content:"＋";margin-left:auto;font-size:18px;line-height:1;color:var(--accent)}
+.app-install[open] summary::after{content:"－"}
+.app-install-body{padding:2px 18px 17px;color:var(--muted);font-size:15px}
+.app-install-body ol{margin:0;padding-left:22px}
+.app-install-body li + li{margin-top:5px}
+.app-install-body p{margin:11px 0 0}
+.app-install-body strong{color:var(--ink)}
+.app-strip[data-platform="android"]{background:linear-gradient(120deg,var(--blue-deep) 0%,#002d62 58%,#8f0d1d 145%);border:0;border-bottom:5px solid var(--red);color:#fff}
+.app-strip[data-platform="android"] .app-icon{background:#fff;box-shadow:0 8px 18px rgba(0,0,0,.28)}
+.app-strip[data-platform="android"] .app-icon .antenna{stroke:#002d62}
+.app-strip[data-platform="android"] .app-icon .head{fill:#002d62}
+.app-strip[data-platform="android"] .app-kicker{color:#ffd7db}
+.app-strip[data-platform="android"] .app-copy p{color:#dbe7f5}
+.app-strip[data-platform="android"] .app-copy-android{display:block}
+.app-strip[data-platform="android"] .app-copy-other{display:none}
+.app-strip[data-platform="android"] .app-copy-link-btn{display:none}
+.app-strip[data-platform="android"] .app-download-btn{background:#fff;color:#8f0d1d;border-color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.32)}
+.app-strip[data-platform="android"] .app-download-btn:hover{background:#dbe7f5;border-color:#dbe7f5}
+.app-strip[data-platform="android"] .app-install{border-top-color:rgba(255,255,255,.25)}
+.app-strip[data-platform="android"] .app-install summary::after{color:#fff}
+.app-strip[data-platform="android"] .app-install-body{color:#dbe7f5}
+.app-strip[data-platform="android"] .app-install-body strong{color:#fff}
+@media (max-width:760px){
+  .app-strip-main{grid-template-columns:auto minmax(0,1fr);gap:12px 13px;padding:15px 14px}
+  .app-icon{width:50px;height:50px;border-radius:14px}
+  .app-icon svg{width:35px;height:35px}
+  .app-copy h2{font-size:27px}
+  .app-copy p{font-size:14.5px}
+  .app-actions{grid-column:1/-1;width:100%}
+  .app-download-btn{flex:1 1 auto;min-height:54px;font-size:22px}
+  .app-copy-link-btn{min-height:54px}
+  .app-install summary{padding:9px 14px}
+  .app-install-body{padding:2px 14px 16px}
+}
+@media (max-width:420px){
+  .app-actions{flex-wrap:wrap}
+  .app-copy-link-btn{flex:1 1 100%}
+}
+
 /* footer */
 footer{margin-top:30px;border-top:1px solid var(--line);padding-top:18px;color:var(--muted);font-size:14px;text-align:center}
 footer .disclaimer{background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:15px 17px;color:var(--ink)}
@@ -727,6 +799,92 @@ footer p{margin:12px 2px 0}
 </dialog>
 
 <main class="wrap">
+  <!-- Espacio permanente de la app: el pop-up sale una vez al día,
+       pero esta franja se queda aquí para quien lo cierre y quiera
+       encontrar la descarga después. -->
+  <section class="app-strip" id="app-android" data-platform="other" aria-labelledby="appAndroidTitle">
+    <div class="app-strip-main">
+      <span class="app-icon" aria-hidden="true">
+        <svg viewBox="0 0 48 48" role="img">
+          <path class="antenna" d="M15.5 5.5 19.5 12M32.5 5.5 28.5 12"/>
+          <path class="head" d="M9 23c0-7.7 6.7-13 15-13s15 5.3 15 13v1.5H9Z"/>
+          <circle class="eye" cx="18" cy="18" r="1.9"/>
+          <circle class="eye" cx="30" cy="18" r="1.9"/>
+          <rect class="body" x="11" y="28" width="26" height="14" rx="4"/>
+        </svg>
+      </span>
+      <div class="app-copy">
+        <p class="app-kicker">App de Android · Versión 1.2 · Menos de 1 MB</p>
+        <h2 id="appAndroidTitle">Lleva los tres partidos contigo</h2>
+        <p class="app-copy-android">Descárgala en este equipo y entra directo a Pa' la pelota desde tu celular o tablet, sin buscar la página cada noche.</p>
+        <p class="app-copy-other">Disponible para celulares y tablets Android. Si ahora estás en iPhone o computadora, cópiate el enlace y ábrelo después en tu Android.</p>
+      </div>
+      <div class="app-actions">
+        <a class="app-download-btn" id="appDownloadBtn" href="./Pa-la-pelota-1.2.apk" download>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m6.5 10.5 5.5 5.5 5.5-5.5"/><path d="M4 20h16"/></svg>
+          Descargar la app
+        </a>
+        <button type="button" class="app-copy-link-btn" id="appCopyLinkBtn">Copiar enlace</button>
+      </div>
+    </div>
+    <details class="app-install">
+      <summary>Cómo instalarla</summary>
+      <div class="app-install-body">
+        <ol>
+          <li>Toca <strong>Descargar la app</strong> y espera a que termine la descarga.</li>
+          <li>Abre <strong>Pa-la-pelota-1.2.apk</strong> desde tus descargas.</li>
+          <li>Android te avisará que viene de fuera de la tienda. Permite la instalación desde tu navegador y confirma la instalación; es normal en las apps que se descargan directo.</li>
+        </ol>
+        <p>Para ver los partidos en vivo recomendamos <strong>Android 8 o más reciente</strong>. La app está pensada primero para celulares y tablets; también se puede instalar en Android TV Box y en proyectores Android, aunque en TV el rendimiento depende del equipo.</p>
+      </div>
+    </details>
+  </section>
+  <script>
+  (function(){
+    var strip = document.getElementById("app-android");
+    if (!strip) return;
+    var ua = navigator.userAgent || "";
+    /* Dentro de la propia app no hace falta anunciar la descarga:
+       esa visita ya la tiene instalada y el espacio le restaría
+       pantalla a los partidos. */
+    if (/PaLaPelotaApp\//i.test(ua)) { strip.hidden = true; return; }
+    var platform = "";
+    try { platform = (navigator.userAgentData && navigator.userAgentData.platform) || ""; } catch(e){}
+    if (/Android/i.test(ua) || /Android/i.test(platform)) strip.dataset.platform = "android";
+
+    var download = document.getElementById("appDownloadBtn");
+    if (download) download.addEventListener("click", function(){
+      if (typeof window.gtag === "function") {
+        window.gtag("event", "descarga_app_android", {
+          event_category:"app_android", event_label:"franja_permanente",
+          plataforma:strip.dataset.platform
+        });
+      }
+    });
+
+    var copyBtn = document.getElementById("appCopyLinkBtn");
+    if (!copyBtn || !download) return;
+    copyBtn.addEventListener("click", function(){
+      var url = new URL(download.getAttribute("href"), window.location.href).href;
+      function done(){
+        copyBtn.textContent = "Enlace copiado";
+        setTimeout(function(){ copyBtn.textContent = "Copiar enlace"; }, 2200);
+      }
+      function fallback(){
+        var ta = document.createElement("textarea");
+        ta.value = url; ta.setAttribute("readonly", "");
+        ta.style.position = "fixed"; ta.style.opacity = "0";
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand("copy"); done(); }
+        catch(e){ copyBtn.textContent = "Copia el enlace del botón"; }
+        document.body.removeChild(ta);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(done, fallback);
+      } else fallback();
+    });
+  })();
+  </script>
   <div class="screens-head">
     <h2 id="screensTitle">Las 3 pantallas</h2>
     <span class="hint">Toca una pantalla para activar su sonido. Cada una muestra la transmisión del canal oficial del equipo local, con su marcador actualizado en tiempo real.</span>
