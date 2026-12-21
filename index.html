@@ -23,7 +23,10 @@
    claro y en oscuro. --red-hover y --red-deep son ese mismo
    rojo oscurecido para el hover y el fondo de los degradados.
    Fuera de esto solo quedan colores ajenos: YouTube, Instagram,
-   los equipos y los picheos del GameCast. */
+   los equipos y los picheos del GameCast. Legibilidad: el rojo
+   de Donar sobre azul marino da 2.4:1, asi que los rotulos
+   pequenos sobre fondo oscuro van en blanco; no se mete un
+   segundo rojo ni se vuelve al rosado. */
 :root{
   --bg:#eef2f8; --surface:#ffffff; --surface2:#eef3fa; --ink:#0a1f33; --muted:#4d5f76;
   --line:#d3dcea; --blue:#002d62; --blue-deep:#001a3d; --red:#ce1126; --red-hover:#a30e20; --red-deep:#8f0d1d; --accent:var(--red);
@@ -89,7 +92,7 @@ header.hero{
    ni alto a las tres pantallas. */
 .hero-social{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;min-width:0}
 .hero-social-label{font-family:"Barlow Condensed",sans-serif;font-size:16px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:#fff;line-height:1.1}
-.hero-social-label span{color:var(--red)}
+.hero-social-label span{color:#fff}
 .hero-fb{display:inline-flex;align-items:center;gap:8px;background:#1877f2;color:#fff;text-decoration:none;border:2px solid #fff;border-radius:999px;padding:5px 16px 5px 6px;min-height:40px;font-weight:700;font-size:15.5px;line-height:1;box-shadow:0 4px 12px rgba(0,0,0,.3)}
 .hero-fb:hover{background:#0f65d8}
 .hero-fb .ico{width:28px;height:28px;border-radius:50%;background:#fff;color:#1877f2;display:grid;place-items:center;flex:none}
@@ -536,7 +539,7 @@ dialog#welcomeDialog::backdrop{background:rgba(0,26,61,.6)}
 .welcome-head{position:relative;background:linear-gradient(120deg,var(--blue-deep) 0%,#002d62 55%,var(--red-deep) 135%);color:#fff;padding:20px 22px 18px;display:flex;gap:16px;align-items:center;border-bottom:5px solid var(--red)}
 .welcome-logo{background:#fff;border-radius:16px;padding:4px;flex:none;line-height:0;box-shadow:0 8px 18px rgba(0,0,0,.28)}
 .welcome-logo img{display:block;width:72px;height:72px;object-fit:cover;border-radius:12px}
-.welcome-kicker{margin:0 0 2px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;font-size:13px;color:var(--red)}
+.welcome-kicker{margin:0 0 2px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;font-size:13px;color:#fff}
 .welcome-head h2{font-family:"Barlow Condensed",sans-serif;font-size:34px;line-height:1;margin:0 44px 0 0;text-transform:uppercase;letter-spacing:.5px;font-weight:800}
 .welcome-close{position:absolute;top:12px;right:12px;width:48px;height:48px;min-height:48px;border:1px solid rgba(255,255,255,.45);border-radius:50%;background:rgba(255,255,255,.14);color:#fff;font-size:26px;line-height:1;cursor:pointer}
 .welcome-close:hover{background:rgba(255,255,255,.28)}
@@ -604,7 +607,7 @@ dialog#welcomeDialog::backdrop{background:rgba(0,26,61,.6)}
 .app-strip[data-platform="android"] .app-icon{background:#fff;box-shadow:0 8px 18px rgba(0,0,0,.28)}
 .app-strip[data-platform="android"] .app-icon .antenna{stroke:#002d62}
 .app-strip[data-platform="android"] .app-icon .head{fill:#002d62}
-.app-strip[data-platform="android"] .app-kicker{color:var(--red)}
+.app-strip[data-platform="android"] .app-kicker{color:#fff}
 .app-strip[data-platform="android"] .app-copy p{color:#dbe7f5}
 .app-strip[data-platform="android"] .app-copy-android{display:block}
 .app-strip[data-platform="android"] .app-copy-other{display:none}
@@ -773,6 +776,12 @@ footer p{margin:12px 2px 0}
   .brand{gap:12px}
   .brand h1{font-size:33px}
   .brand p{font-size:14px}
+}
+/* En oscuro, texto pequeno que en claro es rojo pasa a blanco
+   (va al final para ganar a las reglas base) */
+@media (prefers-color-scheme: dark){
+  .racha-p,.stat-row:first-of-type .value,.ticket .where .vendor-note,
+  .usdt-warn,.app-kicker,.app-install summary::after{color:#fff}
 }
 </style>
 </head>
