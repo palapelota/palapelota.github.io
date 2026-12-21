@@ -916,6 +916,16 @@ body.monitor-mode .screens[data-live-count="2"]{grid-template-columns:repeat(2,m
   body.monitor-mode .screens[data-live-count="1"]{grid-template-columns:minmax(0,min(calc(100vw - 32px),calc((100dvh - 96px)*16/9)))}
   body.monitor-mode .screens[data-live-count="2"]{grid-template-columns:repeat(2,minmax(0,min(calc((100vw - 46px)/2),calc((100dvh - 96px)*16/9))))}
 }
+
+/* Tarjeta «Hasta la próxima»: los eliminados confirmados, con sus
+   mascotas llorando. Oculta hasta que el LIDOM Diario confirme la
+   eliminación con los finales y active ELIMINATED_CARD. En días de
+   juego cierra el home bajo las pantallas y la tabla viva, a todo el
+   ancho; en la pausa entra en la previa, bajo los clasificados. */
+.eliminated-card{margin-top:20px}
+.eliminated-card img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:var(--radius);box-shadow:var(--shadow)}
+.pause-card .eliminated-card{margin:14px 0 6px}
+body.monitor-mode .eliminated-card{display:none}
 </style>
 </head>
 <body>
@@ -1094,6 +1104,7 @@ body.monitor-mode .screens[data-live-count="2"]{grid-template-columns:repeat(2,m
     </button>
   </div>
   <section class="screens" id="screens" aria-label="Pantallas de los partidos"></section>
+  <section class="eliminated-card" id="eliminatedCard" aria-label="Hasta la próxima: los equipos eliminados" hidden></section>
 
   <div class="monitor-bar" id="monitorBar" role="dialog" aria-modal="true" aria-label="Visión Monitores: los partidos en vivo como cámaras de seguridad" hidden>
     <span class="monitor-bar-title"><span class="rec-dot" aria-hidden="true"></span>Visión Monitores<span class="monitor-bar-sub">Centro de monitoreo · LIDOM</span></span>
@@ -1417,6 +1428,28 @@ var STANDINGS = [
    de MLB y reemplaza los de «Resultados», para que la sección nunca
    quede vacía al cambiar el día; lo incrustado es el respaldo y se
    muestra con su fecha si la petición falla. */
+/* ELIMINADOS:INICIO — lo activa el LIDOM Diario con
+   hidden_files/eliminados/activar_tarjeta.py, solo con la eliminación
+   confirmada por los finales. null = tarjeta oculta. */
+var ELIMINATED_CARD = null;
+/* ELIMINADOS:FIN */
+function eliminatedCardHTML(){
+  if (!ELIMINATED_CARD || !ELIMINATED_CARD.image) return "";
+  return '<div class="eliminated-card"><img src="' + escHTML(ELIMINATED_CARD.image) +
+    '" alt="' + escHTML(ELIMINATED_CARD.alt || "Hasta la próxima") +
+    '" width="1600" height="900" loading="lazy" decoding="async"></div>';
+}
+function refreshEliminatedCard(mode){
+  var el = document.getElementById("eliminatedCard");
+  if (!el) return;
+  /* En pausa la tarjeta vive dentro de la previa, bajo los
+     clasificados, así que el hueco del home se queda oculto y no
+     sale dos veces. */
+  var html = mode === "pause" ? "" : eliminatedCardHTML();
+  el.innerHTML = html;
+  el.hidden = !html;
+}
+
 var NEWS = {
   date:"2026-12-21",
   items:[
@@ -1925,6 +1958,7 @@ function renderPause(){
         return '<div>' + badge(r.team) + '<span>' + TEAMS[r.team].short +
           ' <small>' + r.w + '-' + r.l + '</small></span></div>';
       }).join("") + '</div><p class="sub">Los cuatro clasificados al Round Robin.</p>' : '') +
+    eliminatedCardHTML() +
     '<div class="news-standings">' + rows.map(function(r, i){
       return '<div class="news-standing"><span class="pos">' +
         (r.pos || i+1) + '</span>' + badge(r.team) + '<span>' +
@@ -2419,6 +2453,7 @@ function buildScreens(day){
   currentDay = day;
   isToday = day.date === TODAY;
   var mode = screensModeForDay(day);
+  refreshEliminatedCard(mode);
   screensEl.className = "screens mode-" + mode;
   screensEl.dataset.mode = mode;
   var phase = phaseForDay(day);
