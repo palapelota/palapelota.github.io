@@ -821,6 +821,101 @@ footer p{margin:12px 2px 0}
   .racha-p,.stat-row:first-of-type .value,.ticket .where .vendor-note,
   .usdt-warn,.app-kicker,.app-install summary::after{color:#fff}
 }
+
+/* ---------- modo automático según la jornada (Omar, 2026-12-21) ----------
+   La página cuenta los juegos de la jornada y elige sola: tres,
+   lo de siempre; dos, los partidos más «La tabla viva» en la
+   tercera columna (en celular la tabla baja debajo, para que
+   nadie pierda video); uno, el partido grande con la tabla o la
+   serie al lado; ninguno, estado de pausa. Visión Monitores
+   muestra únicamente partidos en vivo (el demorado cuenta): un
+   juego que no arranca o que ya terminó no activa pantalla, y la
+   tabla nunca entra ahí. */
+.monitor-btn:disabled{cursor:default;opacity:.62;box-shadow:none}
+.monitor-btn:disabled:hover{border-color:var(--blue)}
+.monitor-btn:disabled .rec-dot{background:#8fa9c4;box-shadow:none}
+.screens.mode-2{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(290px,.84fr)}
+.screens.mode-1{grid-template-columns:minmax(0,2.15fr) minmax(290px,1fr)}
+.screens.mode-pause{grid-template-columns:minmax(0,1fr)}
+.live-panel{background:linear-gradient(165deg,#071a33 0%,var(--blue-deep) 58%,#2a0a18 135%);color:#fff;border:1px solid #1d3d63;border-radius:var(--radius);box-shadow:var(--shadow);padding:20px 18px;min-width:0;align-self:start}
+.live-panel .lp-kicker{font-family:"Barlow Condensed",sans-serif;font-size:15px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;color:#c7d6e8;margin:0}
+.live-panel h3{font-family:"Barlow Condensed",sans-serif;font-size:38px;line-height:.95;font-weight:800;text-transform:uppercase;letter-spacing:.5px;margin:3px 0 0}
+.live-panel h3::after{content:"";display:block;width:58px;height:5px;background:var(--red);border-radius:3px;margin-top:8px}
+.live-panel .lp-sub{color:#b9cbe0;font-size:13.5px;margin:9px 0 14px}
+.lp-rows{display:grid;gap:8px}
+.lp-row{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.09);border-radius:10px;padding:8px 12px;min-width:0}
+.lp-row .lp-pos{font-family:"Barlow Condensed",sans-serif;font-size:19px;font-weight:800;color:#c7d6e8;width:20px;text-align:center;flex:none;font-variant-numeric:tabular-nums}
+.lp-row .badge{width:30px;height:30px;font-size:12px}
+.lp-row .lp-team{font-weight:700;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lp-row .lp-tie{font-size:11.5px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:#0a1f33;background:#ffd400;border-radius:999px;padding:1px 7px;flex:none}
+.lp-row .lp-rec{margin-left:auto;font-variant-numeric:tabular-nums;font-weight:800;white-space:nowrap}
+.lp-row .lp-gb{color:#9fb6d0;font-size:13px;white-space:nowrap;min-width:38px;text-align:right;font-variant-numeric:tabular-nums}
+.live-panel h4{font-family:"Barlow Condensed",sans-serif;font-size:21px;font-weight:800;text-transform:uppercase;letter-spacing:.7px;margin:18px 0 8px}
+.lp-scenario{border-top:1px solid rgba(255,255,255,.16);padding:9px 0 2px}
+.lp-scenario strong{display:block;font-size:14.5px}
+.lp-scenario span{color:#c7d6e8;font-size:13.5px;line-height:1.4}
+.lp-note{color:#9fb6d0;font-size:12.5px;margin:12px 0 0}
+.lp-links{display:grid;gap:8px;margin-top:10px}
+.lp-links a{display:flex;align-items:center;gap:10px;background:var(--red);color:#fff;text-decoration:none;font-weight:700;border-radius:10px;padding:10px 14px;min-height:44px;line-height:1.15}
+.lp-links a.secondary{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25)}
+.lp-links a:hover{background:var(--red-hover)}
+.lp-links a.secondary:hover{background:rgba(255,255,255,.18)}
+.lp-links small{display:block;font-weight:500;color:#dbe7f5;font-size:12px}
+/* Estado de pausa: previa, no pantalla vacía. */
+.pause-wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;align-items:start;min-width:0}
+.pause-hero{background:linear-gradient(155deg,#071a33 0%,var(--blue-deep) 55%,var(--red-deep) 145%);color:#fff;border-radius:var(--radius);box-shadow:var(--shadow);padding:26px 24px;min-width:0}
+.pause-hero .lp-kicker{font-family:"Barlow Condensed",sans-serif;font-size:16px;font-weight:700;letter-spacing:1.8px;text-transform:uppercase;color:#c7d6e8;margin:0}
+.pause-hero h3{font-family:"Barlow Condensed",sans-serif;font-size:clamp(38px,5vw,58px);line-height:.95;font-weight:800;text-transform:uppercase;margin:5px 0 0}
+.pause-hero h3::after{content:"";display:block;width:66px;height:6px;background:var(--red);border-radius:3px;margin-top:10px}
+.pause-hero p{color:#dbe7f5;margin:12px 0 0;font-size:16px}
+.pause-count{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.pause-count div{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:9px 14px;text-align:center;min-width:76px}
+.pause-count strong{display:block;font-family:"Barlow Condensed",sans-serif;font-size:32px;line-height:1;font-variant-numeric:tabular-nums}
+.pause-count span{color:#b9cbe0;font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase}
+.pause-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;min-width:0}
+.pause-card h3{font-family:"Barlow Condensed",sans-serif;font-size:27px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;margin:0 0 6px}
+.pause-card h4{font-family:"Barlow Condensed",sans-serif;font-size:21px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;margin:18px 0 4px}
+.pause-card .sub{color:var(--muted);font-size:14px;margin:0 0 10px}
+.pause-qualified{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px;margin:10px 0 4px}
+.pause-qualified div{display:flex;align-items:center;gap:9px;background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:8px 11px;min-width:0;font-weight:700}
+.pause-qualified .badge{width:30px;height:30px;font-size:12px}
+.pause-qualified small{color:var(--muted);font-weight:600}
+.pause-cross{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);padding:11px 0;flex-wrap:wrap;min-width:0}
+.pause-cross .when{margin-left:auto;text-align:right;color:var(--muted);font-size:13.5px}
+.pause-cross .when strong{display:block;color:var(--ink);font-size:16px;white-space:nowrap}
+.pause-news{border-top:1px solid var(--line);padding:10px 0 2px}
+.pause-news strong{display:block;line-height:1.25}
+.pause-news span{color:var(--muted);font-size:14px}
+@media (max-width:1080px){
+  /* La tabla no le quita video a nadie: los dos juegos se reparten
+     el ancho y la tabla baja debajo a todo el ancho. */
+  .screens.mode-2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .screens.mode-2 .screen:first-child{grid-column:auto}
+  .screens.mode-2 .live-panel{grid-column:1/-1}
+  .screens.mode-1{grid-template-columns:minmax(0,1fr)}
+  .pause-wrap{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:680px){
+  .screens.mode-2,.screens.mode-1{grid-template-columns:minmax(0,1fr)}
+  .screens.mode-2 .live-panel{grid-column:auto}
+  .pause-qualified{grid-template-columns:minmax(0,1fr)}
+  .live-panel h3{font-size:33px}
+}
+/* Visión Monitores: solo cámaras de partidos en vivo. La tabla, la
+   pausa y todo juego que no esté en vivo quedan fuera, y la
+   cuadrícula se acomoda a cuántas cámaras haya de verdad. */
+body.monitor-mode .screens .live-panel,body.monitor-mode .screens .pause-wrap{display:none}
+body.monitor-mode .screens .screen:not([data-live-now="true"]){display:none}
+body.monitor-mode .screens[data-live-count="1"]{grid-template-columns:minmax(0,min(calc(100vw - 32px),calc((100dvh - 124px)*16/9)))}
+body.monitor-mode .screens[data-live-count="2"]{grid-template-columns:repeat(2,minmax(0,min(calc((100vw - 46px)/2),calc((100dvh - 124px)*16/9))))}
+@media (max-width:700px) and (orientation:portrait){
+  body.monitor-mode .screens[data-live-count="1"]{grid-template-columns:minmax(0,calc(100vw - 24px))}
+  body.monitor-mode .screens[data-live-count="2"]{grid-template-columns:minmax(0,min(calc(100vw - 24px),calc((100dvh - 116px)*8/9)))}
+}
+@media (max-height:520px) and (orientation:landscape){
+  body.monitor-mode .screens[data-live-count="1"]{grid-template-columns:minmax(0,min(calc(100vw - 32px),calc((100dvh - 96px)*16/9)))}
+  body.monitor-mode .screens[data-live-count="2"]{grid-template-columns:repeat(2,minmax(0,min(calc((100vw - 46px)/2),calc((100dvh - 96px)*16/9))))}
+}
 </style>
 </head>
 <body>
@@ -991,16 +1086,16 @@ footer p{margin:12px 2px 0}
   </script>
   <div class="screens-head">
     <h2 id="screensTitle">Las 3 pantallas</h2>
-    <span class="hint">Toca una pantalla para activar su sonido. Cada una muestra la transmisión del canal oficial del equipo local, con su marcador actualizado en tiempo real.</span>
+    <span class="hint" id="screensHint">Toca una pantalla para activar su sonido. Cada una muestra la transmisión del canal oficial del equipo local, con su marcador actualizado en tiempo real.</span>
     <button type="button" class="monitor-btn" id="monitorOpenBtn" aria-haspopup="dialog" aria-expanded="false">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="8" height="6" rx="1"/><rect x="13" y="4" width="8" height="6" rx="1"/><rect x="8" y="12" width="8" height="6" rx="1"/><path d="M12 18v2M8.5 21h7"/></svg>
-      Visión Monitores
+      <span id="monitorBtnLabel">Visión Monitores</span>
       <span class="rec-dot" aria-hidden="true"></span>
     </button>
   </div>
   <section class="screens" id="screens" aria-label="Pantallas de los partidos"></section>
 
-  <div class="monitor-bar" id="monitorBar" role="dialog" aria-modal="true" aria-label="Visión Monitores: los tres partidos como cámaras de seguridad" hidden>
+  <div class="monitor-bar" id="monitorBar" role="dialog" aria-modal="true" aria-label="Visión Monitores: los partidos en vivo como cámaras de seguridad" hidden>
     <span class="monitor-bar-title"><span class="rec-dot" aria-hidden="true"></span>Visión Monitores<span class="monitor-bar-sub">Centro de monitoreo · LIDOM</span></span>
     <span class="monitor-bar-right">
       <span class="monitor-clock" id="monitorClock" aria-hidden="true"></span>
@@ -1499,6 +1594,420 @@ var gamecastEls = [];
 var screenPlayers = [];
 var ytApiReady = false;
 
+
+/* ================= Modo automático según la jornada =================
+   Omar, 2026-12-21: la página elige sola según cuántos juegos
+   traiga la jornada, para no editarla a la carrera el 27. Tres,
+   lo de siempre. Dos, los partidos más «La tabla viva». Uno, el
+   partido grande con la tabla o la serie. Ninguno hoy, estado de
+   pausa con la próxima jornada. Y Visión Monitores muestra
+   únicamente partidos en vivo: «solo deben salir pantallas si hay
+   juegos en vivo; si no existe partido no se activa una pantalla».
+   El demorado cuenta como vivo, porque es un partido en curso. */
+/* MODE-LOGIC-START */
+var KNOWN_PHASES = {
+  /* Temporada 2026-27: la regular cierra el 22 de diciembre, del
+     23 al 26 hay pausa por Navidad y el domingo 27 arranca el
+     Round Robin. Hace falta porque la API puede marcar la
+     postemporada con el mismo tipo de la regular, y sin este
+     corte los juegos del Round Robin se sumarían a la tabla de la
+     regular. Si la API sí distingue el tipo, el tipo manda. */
+  "2026": { regularEnd:"2026-12-22", roundRobinStart:"2026-12-27" }
+};
+function seasonStartYear(iso){
+  var y = parseInt(String(iso).slice(0, 4), 10);
+  var m = parseInt(String(iso).slice(5, 7), 10);
+  return m >= 9 ? y : y - 1;
+}
+function phaseForGame(dateISO, gameType){
+  var t = String(gameType || "").toUpperCase();
+  if (t === "W" || t === "C") return "final";
+  if (t && t !== "R") return "roundrobin";
+  var known = KNOWN_PHASES[seasonStartYear(dateISO)];
+  if (known && dateISO >= known.roundRobinStart) return "roundrobin";
+  return "regular";
+}
+function phaseForDay(day){
+  var phases = (day.games || []).map(function(g){
+    return phaseForGame(day.date, g.gameType);
+  });
+  if (phases.indexOf("final") >= 0) return "final";
+  if (phases.indexOf("roundrobin") >= 0) return "roundrobin";
+  return "regular";
+}
+var apiScheduleAnswered = false;
+function screensModeForDay(day, today){
+  today = today || TODAY;
+  var n = (day && day.games || []).length;
+  if (!n) return "pause";
+  /* Jornada futura: hoy no hay partidos, así que la página es una
+     previa digna en vez de pantallas sin transmisión. Una jornada
+     pasada solo se da por cerrada cuando la API ya respondió y no
+     trajo nada próximo; antes de eso se queda el respaldo
+     incrustado, que es lo que la página siempre hizo al cargar. */
+  if (day.date > today) return "pause";
+  if (day.date < today && apiScheduleAnswered) return "pause";
+  if (n === 1) return "1";
+  if (n === 2) return "2";
+  return "3";
+}
+function isLiveNowKind(kind){
+  return kind === "live" || kind === "delayed";
+}
+function liveScreenIndexes(kinds){
+  var out = [];
+  kinds.forEach(function(kind, i){ if (isLiveNowKind(kind)) out.push(i); });
+  return out;
+}
+/* Texto del botón de monitores: con juegos en vivo se activa y
+   dice cuántas cámaras hay; sin ninguno no abre una vista vacía,
+   sino que avisa a qué hora arranca el próximo. */
+function monitorButtonState(kinds, games){
+  var live = liveScreenIndexes(kinds).length;
+  if (live) return { enabled:true, live:live,
+    label:"Visión Monitores" + (live === 1 ? " · 1 en vivo" : " · " + live + " en vivo") };
+  var next = null;
+  kinds.forEach(function(kind, i){
+    if (kind !== "pre" || !games[i]) return;
+    if (!next || String(games[i].gameDate || "9999") < String(next.gameDate || "9999")) next = games[i];
+  });
+  if (next && next.time) return { enabled:false, live:0,
+    label:"Monitores desde las " + next.time };
+  if (next) return { enabled:false, live:0, label:"Monitores al comenzar" };
+  return { enabled:false, live:0, label:"Sin juegos en vivo" };
+}
+/* Tabla desde finales. Los empates en porcentaje comparten
+   posición y se marcan como empate: el desempate oficial de la
+   liga no lo conocemos, así que la página no lo inventa. */
+function tallyFinals(finals, teamKeys){
+  var tally = {};
+  teamKeys.forEach(function(k){ tally[k] = { team:k, w:0, l:0, streak:"" }; });
+  finals.slice().sort(function(a, b){
+    return a.date < b.date ? -1 : a.date > b.date ? 1
+      : String(a.when || "") < String(b.when || "") ? -1 : 1;
+  }).forEach(function(g){
+    [[g.winner, "W"], [g.loser, "L"]].forEach(function(pair){
+      var t = tally[pair[0]];
+      if (!t) return;
+      if (pair[1] === "W") t.w++; else t.l++;
+      t.streak = t.streak.charAt(0) === pair[1]
+        ? pair[1] + (parseInt(t.streak.slice(1), 10) + 1) : pair[1] + "1";
+    });
+  });
+  return rankRows(teamKeys.map(function(k){ return tally[k]; }));
+}
+function rankRows(rows){
+  rows.sort(function(a, b){
+    var pa = a.w + a.l ? a.w / (a.w + a.l) : 0;
+    var pb = b.w + b.l ? b.w / (b.w + b.l) : 0;
+    return pb !== pa ? pb - pa : b.w !== a.w ? b.w - a.w : a.l - b.l;
+  });
+  var leader = rows[0];
+  rows.forEach(function(r, i){
+    r.pct = r.w + r.l ? r.w / (r.w + r.l) : null;
+    r.gb = leader ? ((leader.w - r.w) + (r.l - leader.l)) / 2 : 0;
+    r.pos = i + 1;
+    if (i && rows[i-1].pct !== null && r.pct === rows[i-1].pct) r.pos = rows[i-1].pos;
+  });
+  rows.forEach(function(r){
+    r.tied = r.pct !== null && rows.some(function(o){
+      return o !== r && o.pct === r.pct;
+    });
+  });
+  return rows;
+}
+/* Escenarios de la noche: todas las combinaciones de los juegos
+   que faltan por terminar, con la tabla que dejaría cada una.
+   Solo aritmética; nada de probabilidades ni desempates. */
+function nightScenarios(finals, teamKeys, pending, dateISO){
+  var out = [];
+  var total = Math.pow(2, pending.length);
+  for (var mask = 0; mask < total; mask++){
+    var winners = [], extra = [];
+    pending.forEach(function(g, i){
+      var winner = (mask >> i) & 1 ? g.home : g.away;
+      winners.push(winner);
+      extra.push({ date:dateISO, when:g.gameDate || "", away:g.away, home:g.home,
+        winner:winner, loser:winner === g.away ? g.home : g.away });
+    });
+    out.push({ winners:winners, rows:tallyFinals(finals.concat(extra), teamKeys) });
+  }
+  return pending.length ? out : [];
+}
+/* MODE-LOGIC-END */
+
+var seasonFinals = null;       /* null = todavía cargando */
+var seasonFinalsFailed = false;
+var livePanelEl = null;
+var pauseCountdownTimer = null;
+
+function finalsForPhase(phase){
+  var base = (seasonFinals || []).filter(function(g){ return g.phase === phase; });
+  /* Un juego de hoy que termina con la página abierta entra de una
+     vez, sin esperar a recargar. Se deduplica por gamePk y, si no
+     lo hay, por fecha y cruce. */
+  screenPlayers.forEach(function(sp){
+    if (!sp || sp.stateKind !== "final") return;
+    if (typeof sp.awayScore !== "number" || typeof sp.homeScore !== "number") return;
+    if (sp.awayScore === sp.homeScore) return;
+    if (phaseForGame(currentDay.date, sp.game.gameType) !== phase) return;
+    var seen = base.some(function(g){
+      return (sp.game.gamePk && g.pk === sp.game.gamePk) ||
+        (g.date === currentDay.date && g.away === sp.game.away && g.home === sp.game.home);
+    });
+    if (seen) return;
+    base.push({ pk:sp.game.gamePk || null, date:currentDay.date,
+      when:sp.game.gameDate || "", phase:phase,
+      away:sp.game.away, home:sp.game.home,
+      awayScore:sp.awayScore, homeScore:sp.homeScore,
+      winner:sp.awayScore > sp.homeScore ? sp.game.away : sp.game.home,
+      loser:sp.awayScore > sp.homeScore ? sp.game.home : sp.game.away });
+  });
+  return base;
+}
+function teamsForPhase(phase, finals){
+  if (phase === "regular") return Object.keys(TEAMS);
+  var seen = {}, out = [];
+  function add(k){ if (k && !seen[k]){ seen[k] = 1; out.push(k); } }
+  (currentDay.games || []).forEach(function(g){ add(g.away); add(g.home); });
+  finals.forEach(function(g){ add(g.away); add(g.home); });
+  return out;
+}
+function alertaLinksHTML(cls){
+  if (NEWS.date !== TODAY || !NEWS.links || !NEWS.links.length) return "";
+  return '<div class="' + cls + '">' + NEWS.links.map(function(l, i){
+    return '<a' + (i ? ' class="secondary"' : '') + ' href="' + escHTML(l.url) +
+      '" target="_blank" rel="noopener"><span aria-hidden="true">▶</span><span>' +
+      escHTML(l.label) + '<small>Alerta Deportes en ' +
+      escHTML(l.source || "YouTube") + '</small></span></a>';
+  }).join("") + '</div>';
+}
+function lpRowsHTML(rows, anyPlayed){
+  return '<div class="lp-rows">' + rows.map(function(r){
+    return '<div class="lp-row"><span class="lp-pos">' + (anyPlayed ? r.pos : "–") +
+      '</span>' + badge(r.team) +
+      '<span class="lp-team">' + TEAMS[r.team].short + '</span>' +
+      (r.tied ? '<span class="lp-tie">Empate</span>' : '') +
+      '<span class="lp-rec">' + r.w + '-' + r.l + '</span>' +
+      '<span class="lp-gb">' + (anyPlayed && r.gb ? r.gb.toFixed(1) : "—") + '</span></div>';
+  }).join("") + '</div>';
+}
+function scenarioLine(rows){
+  return rows.map(function(r){
+    return r.pos + ". " + TEAMS[r.team].short + " " + r.w + "-" + r.l +
+      (r.tied ? " (empate)" : "");
+  }).join(" · ");
+}
+function renderLivePanel(){
+  if (!livePanelEl) return;
+  var phase = phaseForDay(currentDay);
+  var titles = { regular:["La tabla de la", "Serie regular"],
+                 roundrobin:["La tabla del", "Round Robin"],
+                 final:["Así va", "La final"] };
+  var head = titles[phase] || titles.regular;
+  var html = '<p class="lp-kicker">' + head[0] + '</p><h3>' + head[1] + '</h3>';
+  if (!seasonFinals && !seasonFinalsFailed){
+    livePanelEl.innerHTML = html +
+      '<p class="lp-sub">Cargando la tabla desde los resultados oficiales…</p>';
+    return;
+  }
+  if (!seasonFinals && phase !== "regular"){
+    livePanelEl.innerHTML = html +
+      '<p class="lp-sub">La tabla no está disponible por ahora. Los partidos siguen aquí arriba y el marcador de cada pantalla no depende de esta consulta.</p>' +
+      alertaLinksHTML("lp-links");
+    return;
+  }
+  var finals = finalsForPhase(phase);
+  var teamKeys = teamsForPhase(phase, finals);
+  var rows, anyPlayed = finals.length > 0;
+  if (!seasonFinals){
+    /* Solo la regular tiene respaldo incrustado; una tabla del
+       Round Robin no se inventa si la API no respondió. */
+    rows = rankRows(teamKeys.map(function(k){
+      var st = STANDINGS.filter(function(x){ return x.team === k; })[0] || {w:0,l:0};
+      return { team:k, w:st.w, l:st.l, streak:st.streak || "" };
+    }));
+    anyPlayed = true;
+    finals = null;
+  } else rows = tallyFinals(finals, teamKeys);
+
+  if (phase === "final" && teamKeys.length === 2){
+    html += '<p class="lp-sub">' + (anyPlayed
+      ? "La serie se cuenta solo con los juegos finales de la final."
+      : "La serie todavía no tiene juegos finalizados.") + '</p>' +
+      lpRowsHTML(rows, anyPlayed);
+  } else {
+    html += '<p class="lp-sub">' + (anyPlayed
+      ? "Calculada juego a juego desde los finales oficiales. Los empates en porcentaje se marcan como empate."
+      : "Todavía sin juegos finalizados en esta fase: así arrancan los equipos.") + '</p>' +
+      lpRowsHTML(rows, anyPlayed);
+  }
+
+  var pending = (currentDay.games || []).filter(function(g, i){
+    var sp = screenPlayers[i];
+    var kind = sp ? sp.stateKind : "pre";
+    return ["pre", "live", "delayed", "suspended"].indexOf(kind) >= 0;
+  });
+  if (finals && pending.length && pending.length <= 2){
+    html += '<h4>Si gana hoy…</h4>' +
+      nightScenarios(finals, teamKeys, pending, currentDay.date).map(function(sc){
+        var names = sc.winners.map(function(k){ return TEAMS[k].short; });
+        var label = names.length === 1
+          ? "Si gana " + names[0]
+          : "Si ganan " + names.slice(0, -1).join(", ") + " y " + names[names.length-1];
+        return '<div class="lp-scenario"><strong>' + escHTML(label) +
+          '</strong><span>' + escHTML(scenarioLine(sc.rows)) + '</span></div>';
+      }).join("") +
+      '<p class="lp-note">Cada línea es la tabla que dejaría ese resultado. El desempate oficial lo decide la liga, así que un empate se queda marcado como empate.</p>';
+  } else if (finals && !pending.length){
+    html += '<p class="lp-note">La jornada de hoy ya terminó: esta es la tabla con todos sus finales incluidos.</p>';
+  }
+  var links = alertaLinksHTML("lp-links");
+  if (links) html += '<h4>El resumen de Alerta</h4>' + links;
+  livePanelEl.innerHTML = html;
+}
+
+/* ---------- estado de pausa ---------- */
+function regularIsComplete(){
+  var known = KNOWN_PHASES[seasonStartYear(TODAY)];
+  if (known && TODAY > known.regularEnd) return true;
+  return phaseForDay(currentDay) !== "regular";
+}
+function pauseNewsHTML(){
+  var items = NEWS.date >= addDaysISO(TODAY, -3)
+    ? NEWS.items.filter(function(n){ return n.tag !== "Resultados"; }) : [];
+  if (!items.length) return "";
+  return '<h4>Refuerzos y noticias</h4>' + items.map(function(n){
+    return '<div class="pause-news"><span class="news-tag">' + escHTML(n.tag) +
+      '</span><strong>' + escHTML(n.title) + '</strong>' +
+      (n.text ? '<span>' + escHTML(n.text) + '</span>' : '') + '</div>';
+  }).join("");
+}
+function renderPause(){
+  var next = currentDay.date > TODAY ? currentDay : null;
+  var complete = regularIsComplete();
+  var regularFinals = seasonFinals ? finalsForPhase("regular") : null;
+  var rows = regularFinals && regularFinals.length
+    ? tallyFinals(regularFinals, Object.keys(TEAMS))
+    : (typeof standingsData !== "undefined" && standingsData ? standingsData : STANDINGS).slice();
+  var hero;
+  if (next){
+    var first = next.games.slice().sort(function(a, b){
+      return String(a.gameDate || "9999") < String(b.gameDate || "9999") ? -1 : 1;
+    })[0];
+    hero = '<div class="pause-hero"><p class="lp-kicker">Vuelve la pelota</p>' +
+      '<h3>' + escHTML(prettyDate(next.date).replace(/ de \d{4}$/, "")) + '</h3>' +
+      '<p>' + (phaseForDay(next) === "roundrobin"
+        ? "Arranca el Round Robin con " + next.games.length +
+          (next.games.length === 1 ? " partido" : " partidos") +
+          ". Aquí los ves todos en el mismo lugar, con su marcador y su GameCast."
+        : "La próxima jornada trae " + next.games.length +
+          (next.games.length === 1 ? " partido" : " partidos") +
+          ", y aquí los ves todos en el mismo lugar.") + '</p>' +
+      (first && first.gameDate
+        ? '<div class="pause-count" id="pauseCountdown" data-target="' +
+          escHTML(first.gameDate) + '" aria-label="Cuenta regresiva al primer partido"></div>' +
+          '<p>Primer partido a las ' + escHTML(first.time) + ', hora de República Dominicana.</p>'
+        : '<p>La liga todavía no publica la hora oficial, así que no ponemos una cuenta regresiva inventada.</p>') +
+      '</div>';
+  } else {
+    hero = '<div class="pause-hero"><p class="lp-kicker">La pelota está en pausa</p>' +
+      '<h3>Sin jornada próxima</h3>' +
+      '<p>La liga no tiene partidos en los próximos días según su calendario oficial. En cuanto publique la próxima jornada, esta página la muestra sola.</p></div>';
+  }
+  var table = '<div class="pause-card"><h3>' +
+    (complete ? "Así cerró la regular" : "Así va la regular") + '</h3>' +
+    '<p class="sub">' + (seasonFinals
+      ? "Tabla calculada desde los resultados finales oficiales."
+      : seasonFinalsFailed ? "Última tabla guardada en la página."
+      : "Cargando la tabla oficial…") + '</p>' +
+    (complete ? '<div class="pause-qualified">' + rows.slice(0, 4).map(function(r, i){
+        return '<div>' + badge(r.team) + '<span>' + TEAMS[r.team].short +
+          ' <small>' + r.w + '-' + r.l + '</small></span></div>';
+      }).join("") + '</div><p class="sub">Los cuatro clasificados al Round Robin.</p>' : '') +
+    '<div class="news-standings">' + rows.map(function(r, i){
+      return '<div class="news-standing"><span class="pos">' +
+        (r.pos || i+1) + '</span>' + badge(r.team) + '<span>' +
+        TEAMS[r.team].short + (r.tied ? ' · empate' : '') +
+        '</span><strong>' + r.w + '-' + r.l + '</strong></div>';
+    }).join("") + '</div>';
+  if (next){
+    table += '<h4>Los cruces que vienen</h4>' + next.games.map(function(g){
+      return '<div class="pause-cross"><div class="badges">' + badge(g.away) +
+        badge(g.home) + '</div><strong>' + TEAMS[g.away].name + ' vs ' +
+        TEAMS[g.home].name + '</strong><span class="when"><strong>' +
+        escHTML(g.time || "Hora por confirmar") + '</strong>' +
+        escHTML(g.stadium || "") + '</span></div>';
+    }).join("");
+  }
+  table += pauseNewsHTML();
+  var links = alertaLinksHTML("lp-links");
+  if (links) table += '<h4>El resumen de Alerta</h4>' + links;
+  table += '</div>';
+  screensEl.innerHTML = '<div class="pause-wrap">' + hero + table + '</div>';
+  startPauseCountdown();
+}
+function startPauseCountdown(){
+  if (pauseCountdownTimer){ clearInterval(pauseCountdownTimer); pauseCountdownTimer = null; }
+  var el = document.getElementById("pauseCountdown");
+  if (!el) return;
+  var target = new Date(el.dataset.target).getTime();
+  if (!isFinite(target)) return;
+  function tick(){
+    var ms = Math.max(0, target - Date.now());
+    var d = Math.floor(ms / 86400000);
+    var h = Math.floor(ms % 86400000 / 3600000);
+    var m = Math.floor(ms % 3600000 / 60000);
+    var s = Math.floor(ms % 60000 / 1000);
+    el.innerHTML = [[d, d === 1 ? "día" : "días"], [h, "horas"],
+                    [m, "minutos"], [s, "segundos"]].map(function(x){
+      return '<div><strong>' + x[0] + '</strong><span>' + x[1] + '</span></div>';
+    }).join("");
+  }
+  tick();
+  pauseCountdownTimer = setInterval(tick, 1000);
+}
+function refreshModePanel(){
+  if (screensModeForDay(currentDay) === "pause") renderPause();
+  else renderLivePanel();
+}
+
+/* ---------- Visión Monitores: solo en vivo ---------- */
+function updateMonitorAvailability(){
+  var btn = document.getElementById("monitorOpenBtn");
+  var label = document.getElementById("monitorBtnLabel");
+  var kinds = screenPlayers.map(function(sp){ return sp ? sp.stateKind : "pre"; });
+  var live = liveScreenIndexes(kinds);
+  screensEl.dataset.liveCount = live.length;
+  screenPlayers.forEach(function(sp, i){
+    if (!sp || !sp.card) return;
+    var on = live.indexOf(i) >= 0;
+    sp.card.dataset.liveNow = on ? "true" : "false";
+    /* Las cámaras se numeran según las que hay de verdad, así una
+       sola transmisión es CAM 1 y no CAM 3. */
+    var cam = sp.card.querySelector(".cam-name");
+    if (cam && on){
+      cam.innerHTML = '<span class="rec-dot"></span>CAM ' + (live.indexOf(i) + 1) +
+        ' · ' + escHTML(TEAMS[sp.game.away].short) + ' vs ' +
+        escHTML(TEAMS[sp.game.home].short) +
+        (sp.stateKind === "delayed" ? ' · Demorado' : '');
+    }
+  });
+  var state = monitorButtonState(kinds, currentDay.games || []);
+  if (btn){
+    btn.disabled = !state.enabled;
+    btn.setAttribute("aria-label", state.enabled
+      ? "Abrir Visión Monitores con " + state.live +
+        (state.live === 1 ? " partido en vivo" : " partidos en vivo")
+      : "Visión Monitores no disponible: " + state.label);
+  }
+  if (label) label.textContent = state.label;
+  /* Si el último juego termina con la vista abierta, la vista se
+     cierra sola en vez de quedarse en negro. */
+  if (!live.length && document.body.classList.contains("monitor-mode") &&
+      typeof closeMonitor === "function") closeMonitor();
+}
+
 /* ================= Estado real de cada partido =================
    La insignia y la escena de cada pantalla dicen el estado que
    trae la API (status.abstractGameState y status.detailedState),
@@ -1623,6 +2132,8 @@ function updateScreenState(idx, g, status, awayRuns, homeRuns){
   sp.stateKind = classifyGameState(status, currentDay.date);
   if (sp.stateKind === "pre" || sp.stateKind === "postponed" ||
       sp.stateKind === "cancelled") sp.stateConfirmedPre = true;
+  if (typeof awayRuns === "number") sp.awayScore = awayRuns;
+  if (typeof homeRuns === "number") sp.homeScore = homeRuns;
   var score = sp.stateKind === "final" ? finalScoreText(g, awayRuns, homeRuns) : null;
   if (score) sp.finalScore = score;
   else if (sp.stateKind !== "final") sp.finalScore = null;
@@ -1637,6 +2148,11 @@ function updateScreenState(idx, g, status, awayRuns, homeRuns){
     startAttempt(sp);
   }
   applyScreenState(sp);
+  /* La vista de monitores y la tabla viva siguen el estado real:
+     al comenzar un juego aparece su cámara, al terminar se apaga
+     y su final entra en la tabla sin recargar. */
+  updateMonitorAvailability();
+  if (prevKind !== sp.stateKind) renderLivePanel();
 }
 
 function clearWatchdog(sp){
@@ -1902,7 +2418,28 @@ function setScreenChannel(sp, teamKey){
 function buildScreens(day){
   currentDay = day;
   isToday = day.date === TODAY;
-  document.getElementById("screensTitle").textContent = isToday ? "Las 3 pantallas de hoy" : "Las 3 pantallas";
+  var mode = screensModeForDay(day);
+  screensEl.className = "screens mode-" + mode;
+  screensEl.dataset.mode = mode;
+  var phase = phaseForDay(day);
+  var titles = {
+    /* Una doble jornada puede traer más de tres: la cuadrícula de
+       tres los acomoda y el título no miente con el número. */
+    "3": day.games.length > 3 ? "Las pantallas de hoy"
+       : isToday ? "Las 3 pantallas de hoy" : "Las 3 pantallas",
+    "2": "Los 2 partidos de hoy",
+    "1": phase === "final" ? "La final de hoy" : "El partido de hoy",
+    "pause": "Hoy no hay partidos"
+  };
+  var hints = {
+    "3": "Toca una pantalla para activar su sonido. Cada una muestra la transmisión del canal oficial del equipo local, con su marcador actualizado en tiempo real.",
+    "2": "Los dos partidos en vivo, con su marcador y su GameCast, y la tabla viva al lado para saber qué deja cada resultado.",
+    "1": "El partido completo en pantalla grande, con su marcador, su GameCast y la tabla al lado.",
+    "pause": "La previa de lo que viene: cuándo vuelve la pelota, los cruces, la tabla y los refuerzos del día."
+  };
+  document.getElementById("screensTitle").textContent = titles[mode];
+  var hintEl = document.getElementById("screensHint");
+  if (hintEl) hintEl.textContent = hints[mode];
   document.getElementById("partidosDate").textContent =
     (isToday ? "Hoy · " : "Próxima jornada · ") + prettyDate(day.date);
   screenPlayers.forEach(function(sp){
@@ -1916,6 +2453,13 @@ function buildScreens(day){
   gamecastEls.length = 0;
   screenPlayers.length = 0;
   liveByChannel = {};
+  livePanelEl = null;
+  if (pauseCountdownTimer){ clearInterval(pauseCountdownTimer); pauseCountdownTimer = null; }
+  if (mode === "pause"){
+    renderPause();
+    updateMonitorAvailability();
+    return;
+  }
   day.games.forEach(function(g){
     if (g.videoId){
       liveByChannel[g.home] = {
@@ -1981,6 +2525,8 @@ function buildScreens(day){
       stateKind:initialKind,
       finalScore:initialKind === "final"
         ? finalScoreText(g, g.awayScore, g.homeScore) : null,
+      awayScore:typeof g.awayScore === "number" ? g.awayScore : null,
+      homeScore:typeof g.homeScore === "number" ? g.homeScore : null,
       card:card,
       wrap:card.querySelector(".video-wrap"),
       fallback:card.querySelector(".mascot-card"),
@@ -2032,6 +2578,14 @@ function buildScreens(day){
     scorebugEls[idx] = card.querySelector(".scorebug");
     gamecastEls[idx] = gcPanel;
   });
+  if (mode === "2" || mode === "1"){
+    livePanelEl = document.createElement("aside");
+    livePanelEl.className = "live-panel";
+    livePanelEl.setAttribute("aria-label", "La tabla viva y los escenarios de la noche");
+    screensEl.appendChild(livePanelEl);
+    renderLivePanel();
+  }
+  updateMonitorAvailability();
 }
 buildScreens(currentDay);
 
@@ -2596,8 +3150,12 @@ function resetScorebug(day){
   gcSeenPitch = {};
   gcSeenOutcome = {};
   gcConfettiUntil = {};
+  /* En pausa no hay pantallas que seguir: ni se pide el feed de
+     una jornada futura ni se resucita el de una pasada. */
+  if (screensModeForDay(day) === "pause"){ liveGames = []; return; }
   liveGames = day.games.map(function(g, idx){
-    return { game:g, idx:idx, gamePk:null, loaded:false, done:false,
+    var knownPk = g.gamePk || null;
+    return { game:g, idx:idx, gamePk:knownPk, loaded:false, done:false,
       gcFallbackAt:0, abstract:null, fetching:false, fetchPromise:null,
       forceNextRender:false, lastFeedSignature:null,
       gcFallbackSignature:null, unavailableShown:false };
@@ -2803,14 +3361,16 @@ function renderPartidos(day){
       '<div><div class="teams">' + TEAMS[g.away].name + ' vs ' + TEAMS[g.home].name + '</div>' +
       '<div class="where">' + escHTML(g.stadium) + ' · canal oficial: ' + TEAMS[g.home].channel + '</div></div>' +
       '<div class="when"><strong>' + escHTML(g.time) + '</strong><span>hora RD</span></div>' +
-      '<button type="button" class="watch-btn" data-screen="screen-' + idx + '">Ver pantalla</button></div>';
+      (screensModeForDay(day) === "pause" ? '' :
+        '<button type="button" class="watch-btn" data-screen="screen-' + idx + '">Ver pantalla</button>') + '</div>';
   }).join("");
 }
 renderPartidos(currentDay);
 partidosEl.addEventListener("click", function(e){
   var btn = e.target.closest(".watch-btn");
   if (!btn) return;
-  document.getElementById(btn.dataset.screen).scrollIntoView({behavior:"smooth", block:"center"});
+  var target = document.getElementById(btn.dataset.screen);
+  if (target) target.scrollIntoView({behavior:"smooth", block:"center"});
 });
 
 /* ================= Tabla de posiciones =================
@@ -2964,11 +3524,13 @@ if (window.fetch){
       var byPk = {};
       (data.dates || []).forEach(function(day){
         (day.games || []).forEach(function(g){
-          /* Solo serie regular finalizada con marcador: el score
-             numérico en ambos excluye los pospuestos (también vienen
-             como «Final», pero sin marcador) e incluye los que
-             terminaron temprano. */
-          if (g.gameType !== "R") return;
+          /* Todo juego finalizado con marcador, separado por fase
+             más abajo: la regular, el Round Robin y la final no se
+             mezclan nunca. El score numérico en ambos excluye los
+             pospuestos (también vienen como «Final», pero sin
+             marcador) e incluye los que terminaron temprano. Los
+             de exhibición y pretemporada no cuentan. */
+          if (["S","E","I","A","N"].indexOf(String(g.gameType || "").toUpperCase()) >= 0) return;
           if (!g.status || g.status.abstractGameState !== "Final") return;
           var away = g.teams && g.teams.away, home = g.teams && g.teams.home;
           if (!away || !home) return;
@@ -2980,8 +3542,13 @@ if (window.fetch){
           var prev = byPk[g.gamePk];
           if (prev && prev.date > day.date) return; /* se queda la última fecha */
           byPk[g.gamePk] = {
+            pk:g.gamePk,
             date:day.date,
             when:g.gameDate || day.date,
+            gameType:g.gameType || null,
+            phase:phaseForGame(day.date, g.gameType),
+            away:awayKey, home:homeKey,
+            awayScore:away.score, homeScore:home.score,
             winner:away.score > home.score ? awayKey : homeKey,
             loser:away.score > home.score ? homeKey : awayKey
           };
@@ -2992,6 +3559,9 @@ if (window.fetch){
           return a.date < b.date ? -1 : a.date > b.date ? 1
             : a.when < b.when ? -1 : a.when > b.when ? 1 : 0;
         });
+      seasonFinals = games;
+      games = games.filter(function(g){ return g.phase === "regular"; });
+      refreshModePanel();
       if (!games.length) return;
       var tally = {};
       function credit(key, result){
@@ -3026,11 +3596,15 @@ if (window.fetch){
           " · actualizada con los juegos del " + lastDate;
       } catch (err){}
     })
-    .catch(function(){ /* se queda el respaldo incrustado */ });
+    .catch(function(){
+      seasonFinalsFailed = true;
+      refreshModePanel();
+      /* la tabla de la regular se queda con el respaldo incrustado */
+    });
 
   /* Partidos del día y calendario en vivo (hoy y próximos 7 días) */
   fetchJSON("https://statsapi.mlb.com/api/v1/schedule?sportId=17&leagueId=131" +
-      "&startDate=" + TODAY + "&endDate=" + addDaysISO(TODAY, 7))
+      "&startDate=" + TODAY + "&endDate=" + addDaysISO(TODAY, 14))
     .then(function(data){
       var days = (data.dates || []).map(function(day){
         var embedded = SCHEDULE.filter(function(d){ return d.date === day.date; })[0];
@@ -3045,6 +3619,9 @@ if (window.fetch){
               .replace("Julian Javier", "Julián Javier"),
             /* Estado real y marcador, para la insignia de la pantalla. */
             status:g.status || null,
+            gamePk:g.gamePk || null,
+            gameType:g.gameType || null,
+            gameDate:g.gameDate || null,
             awayScore:g.teams.away.score,
             homeScore:g.teams.home.score
           };
@@ -3062,8 +3639,16 @@ if (window.fetch){
         }).filter(function(g){ return !!g; });
         return { date:day.date, games:games };
       }).filter(function(day){ return day.games.length > 0; });
-      if (!days.length) return;
-      renderCalendar(days);
+      apiScheduleAnswered = true;
+      if (!days.length){
+        /* La API respondió y no hay jornada próxima: la página
+           pasa a pausa en vez de resucitar pantallas viejas. */
+        buildScreens(currentDay);
+        resetScorebug(currentDay);
+        renderPartidos(currentDay);
+        return;
+      }
+      renderCalendar(days.filter(function(d){ return d.date <= addDaysISO(TODAY, 7); }));
 
       var apiDay = null;
       for (var i = 0; i < days.length; i++){
@@ -3078,7 +3663,7 @@ if (window.fetch){
             return c.away === g.away && c.home === g.home;
           });
         });
-      if (sameMatchups){
+      if (sameMatchups && screensModeForDay(apiDay) !== "pause"){
         /* Mismos cruces que las pantallas ya abiertas: no se tocan
            los reproductores; solo se refrescan horas y estadios. */
         apiDay.games.sort(function(a, b){
@@ -3497,6 +4082,10 @@ function tickMonitorClock(){
   });
 }
 function openMonitor(){
+  /* Condición de Omar: sin partidos en vivo no se abre una vista
+     vacía ni se activa pantalla alguna. */
+  updateMonitorAvailability();
+  if (!liveScreenIndexes(screenPlayers.map(function(sp){ return sp.stateKind; })).length) return;
   monitorScrollY = window.scrollY || 0;
   document.body.classList.add("monitor-mode");
   monitorBar.hidden = false;
