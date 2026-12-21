@@ -18,15 +18,24 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
+/* Un solo rojo de marca en toda la página (Omar, 2026-12-21):
+   --red es el rojo del botón Donar, y --accent apunta a él en
+   claro y en oscuro. --red-hover y --red-deep son ese mismo
+   rojo oscurecido para el hover y el fondo de los degradados.
+   Fuera de esto solo quedan colores ajenos: YouTube, Instagram,
+   los equipos y los picheos del GameCast. Legibilidad: el rojo
+   de Donar sobre azul marino da 2.4:1, asi que los rotulos
+   pequenos sobre fondo oscuro van en blanco; no se mete un
+   segundo rojo ni se vuelve al rosado. */
 :root{
   --bg:#eef2f8; --surface:#ffffff; --surface2:#eef3fa; --ink:#0a1f33; --muted:#4d5f76;
-  --line:#d3dcea; --blue:#002d62; --blue-deep:#001a3d; --red:#ce1126; --accent:#ce1126;
+  --line:#d3dcea; --blue:#002d62; --blue-deep:#001a3d; --red:#ce1126; --red-hover:#a30e20; --red-deep:#8f0d1d; --accent:var(--red);
   --navy:#0a1f33; --shadow:0 10px 30px rgba(0,45,98,.14); --radius:14px;
 }
 @media (prefers-color-scheme: dark){
   :root{
     --bg:#050f1f; --surface:#0b1e38; --surface2:#12294a; --ink:#eef4fb; --muted:#a9bcd4;
-    --line:#23405f; --blue:#2e6fb7; --blue-deep:#001a3d; --accent:#ff5c6c; --shadow:0 10px 30px rgba(0,0,0,.45);
+    --line:#23405f; --blue:#2e6fb7; --blue-deep:#001a3d; --shadow:0 10px 30px rgba(0,0,0,.45);
   }
 }
 *{box-sizing:border-box}
@@ -40,7 +49,7 @@ a{color:inherit}
 
 /* ---------- header ---------- */
 header.hero{
-  background:linear-gradient(120deg,var(--blue-deep) 0%,#002d62 55%,#8f0d1d 135%);
+  background:linear-gradient(120deg,var(--blue-deep) 0%,#002d62 55%,var(--red-deep) 135%);
   color:#fff;border-bottom:5px solid var(--accent);
 }
 /* Encabezado (todos los anchos): a la izquierda el logo con el título
@@ -53,7 +62,7 @@ header.hero{
 .logo-badge{background:#fff;border-radius:24px;padding:6px;flex:none;line-height:0;box-shadow:0 10px 24px rgba(0,0,0,.28)}
 .logo-badge img{display:block;width:clamp(96px,13vw,148px);height:auto;border-radius:18px}
 .brand h1{font-family:"Barlow Condensed",sans-serif;font-size:clamp(44px,7vw,76px);line-height:.92;margin:0;font-weight:800;letter-spacing:.5px;text-transform:uppercase;text-align:left}
-.brand h1 .accent{color:#ff5c6c}
+.brand h1 .accent{color:var(--red)}
 .brand p{margin:6px 0 0;font-size:clamp(15px,2vw,19px);color:#dbe7f5;max-width:470px;text-align:left}
 .live-badge{display:inline-flex;align-items:center;gap:8px;background:var(--red);color:#fff;font-weight:700;letter-spacing:1.5px;padding:7px 14px;border-radius:999px;font-size:14px;text-transform:uppercase}
 .live-badge .dot{width:9px;height:9px;border-radius:50%;background:#fff;animation:pulse 1.4s infinite}
@@ -73,7 +82,7 @@ header.hero{
 @keyframes presencePulse{0%{box-shadow:0 0 0 0 rgba(46,224,111,.55)}70%{box-shadow:0 0 0 7px rgba(46,224,111,0)}100%{box-shadow:0 0 0 0 rgba(46,224,111,0)}}
 @media (prefers-reduced-motion: reduce){.presence-dot{animation:none}}
 .hero-donate-btn{flex:none;background:var(--red);color:#fff;border:0;border-radius:999px;padding:6px 18px;min-height:38px;font-family:"Barlow Condensed",sans-serif;font-size:16px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;cursor:pointer;box-shadow:0 4px 10px rgba(0,0,0,.3)}
-.hero-donate-btn:hover{background:#a30e20}
+.hero-donate-btn:hover{background:var(--red-hover)}
 .hero-donate-btn:focus-visible{outline:3px solid #fff;outline-offset:2px}
 
 /* Acceso a las redes de Alerta Deportes en el encabezado:
@@ -83,7 +92,7 @@ header.hero{
    ni alto a las tres pantallas. */
 .hero-social{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;min-width:0}
 .hero-social-label{font-family:"Barlow Condensed",sans-serif;font-size:16px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:#fff;line-height:1.1}
-.hero-social-label span{color:#ff5c6c}
+.hero-social-label span{color:#fff}
 .hero-fb{display:inline-flex;align-items:center;gap:8px;background:#1877f2;color:#fff;text-decoration:none;border:2px solid #fff;border-radius:999px;padding:5px 16px 5px 6px;min-height:40px;font-weight:700;font-size:15.5px;line-height:1;box-shadow:0 4px 12px rgba(0,0,0,.3)}
 .hero-fb:hover{background:#0f65d8}
 .hero-fb .ico{width:28px;height:28px;border-radius:50%;background:#fff;color:#1877f2;display:grid;place-items:center;flex:none}
@@ -114,7 +123,7 @@ nav.bar{position:sticky;top:0;z-index:20;background:var(--surface);border-bottom
 .monitor-btn:hover{border-color:var(--accent)}
 .monitor-btn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .monitor-btn svg{width:23px;height:23px;flex:none}
-.rec-dot{width:10px;height:10px;border-radius:50%;background:#ff2b3a;flex:none;box-shadow:0 0 8px rgba(255,43,58,.85);animation:recBlink 1.2s steps(1) infinite}
+.rec-dot{width:10px;height:10px;border-radius:50%;background:var(--red);flex:none;box-shadow:0 0 8px rgba(206,17,38,.85);animation:recBlink 1.2s steps(1) infinite}
 .monitor-btn .rec-dot{animation:none}
 @keyframes recBlink{0%,55%{opacity:1}56%,100%{opacity:.15}}
 @media (prefers-reduced-motion: reduce){.rec-dot{animation:none}}
@@ -144,7 +153,7 @@ body.monitor-mode .monitor-bar{display:flex;align-items:center;gap:16px;position
 .monitor-bar-right{margin-left:auto;display:flex;align-items:center;gap:16px}
 .monitor-clock{font-variant-numeric:tabular-nums;font-size:18px;letter-spacing:2px;color:#dbe7f5;white-space:nowrap}
 .monitor-close{pointer-events:auto;flex:none;white-space:nowrap;background:var(--red);color:#fff;border:0;border-radius:999px;padding:9px 20px;min-height:44px;cursor:pointer;font-family:"Barlow Condensed",sans-serif;font-size:19px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;box-shadow:0 6px 16px rgba(0,0,0,.4)}
-.monitor-close:hover{background:#a30e20}
+.monitor-close:hover{background:var(--red-hover)}
 .monitor-close:focus-visible{outline:3px solid #fff;outline-offset:2px}
 @media (max-width:700px) and (orientation:portrait){
   body.monitor-mode .screens{padding:calc(72px + env(safe-area-inset-top,0px)) 12px 14px;gap:10px;grid-template-columns:minmax(0,min(calc(100vw - 24px),calc((100dvh - 150px)*16/27)))}
@@ -180,7 +189,7 @@ body.monitor-mode .monitor-bar{display:flex;align-items:center;gap:16px;position
 .sb-score{display:grid;grid-template-columns:minmax(70px,1fr) repeat(4,27px);align-items:center;row-gap:2px}
 .sb-score .h{color:#9fb6d0;font-size:11.5px;font-weight:700;letter-spacing:1px;text-align:center}
 .sb-score .n{font-family:"Barlow Condensed",sans-serif;font-size:19px;font-weight:700;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sb-score .n .bat{display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff5c6c;margin-right:6px;vertical-align:2px}
+.sb-score .n .bat{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--red);margin-right:6px;vertical-align:2px}
 .sb-score .n .bat.off{visibility:hidden}
 .sb-score .v{text-align:center;font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}
 .sb-score .v.runs{font-size:21px}
@@ -192,11 +201,11 @@ body.monitor-mode .monitor-bar{display:flex;align-items:center;gap:16px;position
 .home-plate{fill:#8fa9c4}
 .sb-state{display:grid;gap:3px;min-width:128px}
 .sb-inning{font-family:"Barlow Condensed",sans-serif;font-size:21px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;line-height:1;white-space:nowrap}
-.sb-inning .arr{color:#ff5c6c}
+.sb-inning .arr{color:var(--red)}
 .sb-final-badge{display:inline-block;background:var(--red);color:#fff;font-family:"Barlow Condensed",sans-serif;font-size:19px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;padding:3px 12px;border-radius:6px}
 .sb-outs{display:flex;align-items:center;gap:6px;color:#dbe7f5;font-size:14px;white-space:nowrap}
 .out-dot{width:11px;height:11px;border-radius:50%;border:2px solid #8fa9c4;flex:none}
-.out-dot.on{background:#ff5c6c;border-color:#ff5c6c}
+.out-dot.on{background:var(--red);border-color:var(--red)}
 .sb-count{color:#dbe7f5;font-size:14px;white-space:nowrap}
 .sb-count strong{color:#fff}
 /* ---------- GameCast (zona de strike y picheos) ---------- */
@@ -344,10 +353,10 @@ body.monitor-mode .monitor-bar{display:flex;align-items:center;gap:16px;position
 .screen-foot select{background:var(--surface2);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:7px 9px;max-width:min(190px,100%);min-width:0}
 
 /* ---------- franja «Síguenos en Alerta Deportes» ---------- */
-.follow-strip{margin-top:20px;background:linear-gradient(120deg,var(--blue-deep) 0%,#002d62 60%,#8f0d1d 145%);color:#fff;border-radius:var(--radius);box-shadow:var(--shadow);padding:20px 22px;display:flex;flex-wrap:wrap;align-items:center;gap:14px 28px}
+.follow-strip{margin-top:20px;background:linear-gradient(120deg,var(--blue-deep) 0%,#002d62 60%,var(--red-deep) 145%);color:#fff;border-radius:var(--radius);box-shadow:var(--shadow);padding:20px 22px;display:flex;flex-wrap:wrap;align-items:center;gap:14px 28px}
 .follow-text{flex:1 1 270px;min-width:0}
 .follow-text h2{font-family:"Barlow Condensed",sans-serif;font-size:32px;font-weight:800;line-height:1.02;margin:0;text-transform:uppercase;letter-spacing:.5px}
-.follow-text h2 .accent{color:#ff5c6c}
+.follow-text h2 .accent{color:var(--red)}
 .follow-text p{margin:5px 0 0;color:#dbe7f5;font-size:15.5px}
 .follow-links{display:flex;flex-wrap:wrap;gap:10px;margin-left:auto}
 .follow-btn{display:inline-flex;align-items:center;gap:11px;background:#fff;color:#0a1f33;text-decoration:none;border-radius:999px;padding:8px 20px 8px 9px;min-height:52px}
@@ -397,7 +406,7 @@ body.monitor-mode .monitor-bar{display:flex;align-items:center;gap:16px;position
 .game .when strong{font-size:17px}
 .game .when span{display:block;color:var(--muted);font-size:13px}
 .watch-btn{background:var(--red);color:#fff;border:0;border-radius:9px;padding:9px 16px;font-weight:700;cursor:pointer}
-.watch-btn:hover{background:#a30e20}
+.watch-btn:hover{background:var(--red-hover)}
 
 /* standings */
 table{width:100%;border-collapse:collapse;font-size:16px}
@@ -477,7 +486,7 @@ tr.zone td:first-child{box-shadow:inset 4px 0 0 var(--blue)}
 .ticket .where .vendor{font-weight:700;color:var(--ink)}
 .ticket .where .vendor-note{color:var(--accent);font-weight:700}
 .buy-btn{display:inline-flex;align-items:center;justify-content:center;background:var(--red);color:#fff;border-radius:9px;padding:10px 18px;font-weight:700;text-decoration:none;min-height:44px;white-space:nowrap}
-.buy-btn:hover{background:#a30e20}
+.buy-btn:hover{background:var(--red-hover)}
 
 /* sidebar */
 aside{display:grid;gap:20px}
@@ -498,7 +507,7 @@ aside{display:grid;gap:20px}
 
 .donate{border-top:5px solid var(--accent)}
 .donate-open-btn{width:100%;background:var(--red);color:#fff;border:0;border-radius:10px;padding:13px 16px;font-family:"Barlow Condensed",sans-serif;font-size:21px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;cursor:pointer}
-.donate-open-btn:hover{background:#a30e20}
+.donate-open-btn:hover{background:var(--red-hover)}
 .copy-btn{background:var(--blue);color:#fff;border:0;border-radius:8px;padding:8px 15px;font-weight:700;cursor:pointer}
 .copy-btn:hover{background:var(--blue-deep)}
 .copy-btn.done{background:var(--red);color:#fff}
@@ -527,10 +536,10 @@ dialog#donateDialog::backdrop{background:rgba(0,26,61,.55)}
 /* aviso de bienvenida: donación y app de Android (una vez al día) */
 dialog#welcomeDialog{border:0;border-radius:18px;padding:0;width:min(480px,calc(100vw - 28px));max-height:calc(100dvh - 28px);overflow-y:auto;background:var(--surface);color:var(--ink);box-shadow:0 24px 60px rgba(0,26,61,.45)}
 dialog#welcomeDialog::backdrop{background:rgba(0,26,61,.6)}
-.welcome-head{position:relative;background:linear-gradient(120deg,var(--blue-deep) 0%,#002d62 55%,#8f0d1d 135%);color:#fff;padding:20px 22px 18px;display:flex;gap:16px;align-items:center;border-bottom:5px solid var(--red)}
+.welcome-head{position:relative;background:linear-gradient(120deg,var(--blue-deep) 0%,#002d62 55%,var(--red-deep) 135%);color:#fff;padding:20px 22px 18px;display:flex;gap:16px;align-items:center;border-bottom:5px solid var(--red)}
 .welcome-logo{background:#fff;border-radius:16px;padding:4px;flex:none;line-height:0;box-shadow:0 8px 18px rgba(0,0,0,.28)}
 .welcome-logo img{display:block;width:72px;height:72px;object-fit:cover;border-radius:12px}
-.welcome-kicker{margin:0 0 2px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;font-size:13px;color:#ffd7db}
+.welcome-kicker{margin:0 0 2px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;font-size:13px;color:#fff}
 .welcome-head h2{font-family:"Barlow Condensed",sans-serif;font-size:34px;line-height:1;margin:0 44px 0 0;text-transform:uppercase;letter-spacing:.5px;font-weight:800}
 .welcome-close{position:absolute;top:12px;right:12px;width:48px;height:48px;min-height:48px;border:1px solid rgba(255,255,255,.45);border-radius:50%;background:rgba(255,255,255,.14);color:#fff;font-size:26px;line-height:1;cursor:pointer}
 .welcome-close:hover{background:rgba(255,255,255,.28)}
@@ -541,7 +550,7 @@ dialog#welcomeDialog::backdrop{background:rgba(0,26,61,.6)}
 .welcome-app p{font-size:15.5px}
 .welcome-app .welcome-install{color:var(--muted);font-size:14px;margin:12px 0 0}
 .welcome-donate-btn{width:100%;min-height:54px;background:var(--red);color:#fff;border:0;border-radius:11px;padding:14px 16px;font-family:"Barlow Condensed",sans-serif;font-size:23px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;cursor:pointer}
-.welcome-donate-btn:hover{background:#a30e20}
+.welcome-donate-btn:hover{background:var(--red-hover)}
 .welcome-app-btn{display:flex;align-items:center;justify-content:center;min-height:54px;text-align:center;background:var(--blue);color:#fff;text-decoration:none;border-radius:11px;padding:14px 16px;font-family:"Barlow Condensed",sans-serif;font-size:23px;font-weight:700;letter-spacing:.6px;text-transform:uppercase}
 .welcome-app-btn:hover{background:var(--blue-deep)}
 .welcome-later{width:100%;min-height:52px;margin-top:18px;background:transparent;color:var(--ink);border:2px solid var(--line);border-radius:11px;padding:12px 16px;font-size:16.5px;font-weight:700;cursor:pointer}
@@ -552,6 +561,78 @@ dialog#welcomeDialog::backdrop{background:rgba(0,26,61,.6)}
   .welcome-logo img{width:60px;height:60px}
   .welcome-head h2{font-size:29px}
   .welcome-body{padding:17px 16px 19px}
+}
+
+/* Espacio permanente para descargar la app de Android.
+   Va justo antes de las pantallas, porque abajo de los tres
+   partidos casi nadie llega desde el teléfono y el encabezado ya
+   lleva marca, donación y redes. La franja es compacta, no cambia
+   el tamaño de ningún video y la instalación queda plegada.
+   Desde Android toma los colores fuertes de la página; desde
+   iPhone o computadora queda clara pero discreta, con el enlace
+   listo para copiar. Dentro de la propia app se oculta. */
+.app-strip{margin-top:18px;background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--blue);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+.app-strip[hidden]{display:none}
+.app-strip + .screens-head{margin-top:20px}
+.app-strip-main{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:16px;padding:16px 18px}
+.app-icon{width:58px;height:58px;border-radius:16px;background:var(--surface2);display:grid;place-items:center;flex:none}
+.app-icon svg{width:40px;height:40px}
+.app-icon .antenna{stroke:var(--blue);stroke-width:3;stroke-linecap:round}
+.app-icon .head{fill:var(--blue)}
+.app-icon .eye{fill:#fff}
+.app-icon .body{fill:var(--red)}
+.app-copy{min-width:0}
+.app-kicker{margin:0 0 1px;font-family:"Barlow Condensed",sans-serif;font-size:14px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase;color:var(--accent)}
+.app-copy h2{font-family:"Barlow Condensed",sans-serif;font-size:30px;line-height:1;margin:0;text-transform:uppercase;letter-spacing:.5px;font-weight:800}
+.app-copy p{margin:4px 0 0;color:var(--muted);font-size:15.5px;max-width:720px}
+.app-copy-android{display:none}
+.app-actions{display:flex;align-items:center;gap:10px;flex:none}
+.app-download-btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:52px;background:var(--blue);color:#fff;text-decoration:none;border:2px solid var(--blue);border-radius:11px;padding:11px 18px;font-family:"Barlow Condensed",sans-serif;font-size:21px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;line-height:1;white-space:nowrap}
+.app-download-btn:hover{background:var(--blue-deep);border-color:var(--blue-deep)}
+.app-download-btn svg{width:21px;height:21px;flex:none}
+.app-copy-link-btn{min-height:52px;background:transparent;color:var(--ink);border:2px solid var(--line);border-radius:11px;padding:10px 15px;font-weight:700;cursor:pointer;white-space:nowrap}
+.app-copy-link-btn:hover{border-color:var(--blue)}
+.app-install{border-top:1px solid var(--line)}
+.app-install summary{display:flex;align-items:center;gap:8px;min-height:44px;padding:9px 18px;font-weight:700;cursor:pointer;list-style:none}
+.app-install summary::-webkit-details-marker{display:none}
+.app-install summary:focus-visible,.app-copy-link-btn:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
+.app-install summary::after{content:"＋";margin-left:auto;font-size:18px;line-height:1;color:var(--accent)}
+.app-install[open] summary::after{content:"－"}
+.app-install-body{padding:2px 18px 17px;color:var(--muted);font-size:15px}
+.app-install-body ol{margin:0;padding-left:22px}
+.app-install-body li + li{margin-top:5px}
+.app-install-body p{margin:11px 0 0}
+.app-install-body strong{color:var(--ink)}
+.app-strip[data-platform="android"]{background:linear-gradient(120deg,var(--blue-deep) 0%,#002d62 58%,var(--red-deep) 145%);border:0;border-bottom:5px solid var(--red);color:#fff}
+.app-strip[data-platform="android"] .app-icon{background:#fff;box-shadow:0 8px 18px rgba(0,0,0,.28)}
+.app-strip[data-platform="android"] .app-icon .antenna{stroke:#002d62}
+.app-strip[data-platform="android"] .app-icon .head{fill:#002d62}
+.app-strip[data-platform="android"] .app-kicker{color:#fff}
+.app-strip[data-platform="android"] .app-copy p{color:#dbe7f5}
+.app-strip[data-platform="android"] .app-copy-android{display:block}
+.app-strip[data-platform="android"] .app-copy-other{display:none}
+.app-strip[data-platform="android"] .app-copy-link-btn{display:none}
+.app-strip[data-platform="android"] .app-download-btn{background:#fff;color:var(--red);border-color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.32)}
+.app-strip[data-platform="android"] .app-download-btn:hover{background:#dbe7f5;border-color:#dbe7f5}
+.app-strip[data-platform="android"] .app-install{border-top-color:rgba(255,255,255,.25)}
+.app-strip[data-platform="android"] .app-install summary::after{color:#fff}
+.app-strip[data-platform="android"] .app-install-body{color:#dbe7f5}
+.app-strip[data-platform="android"] .app-install-body strong{color:#fff}
+@media (max-width:760px){
+  .app-strip-main{grid-template-columns:auto minmax(0,1fr);gap:12px 13px;padding:15px 14px}
+  .app-icon{width:50px;height:50px;border-radius:14px}
+  .app-icon svg{width:35px;height:35px}
+  .app-copy h2{font-size:27px}
+  .app-copy p{font-size:14.5px}
+  .app-actions{grid-column:1/-1;width:100%}
+  .app-download-btn{flex:1 1 auto;min-height:54px;font-size:22px}
+  .app-copy-link-btn{min-height:54px}
+  .app-install summary{padding:9px 14px}
+  .app-install-body{padding:2px 14px 16px}
+}
+@media (max-width:420px){
+  .app-actions{flex-wrap:wrap}
+  .app-copy-link-btn{flex:1 1 100%}
 }
 
 /* footer */
@@ -645,6 +726,206 @@ footer p{margin:12px 2px 0}
   .social{padding:11px}
   .social .ico{width:38px;height:38px}
 }
+/* ---------- encabezado compacto (Omar, 2026-12-21) ----------
+   En celular el encabezado se apilaba en una sola columna: el
+   logo quedaba pegado arriba, debajo quedaba un hueco grande y
+   la caja azul salía altísima. Omar aprobó sobre su propia
+   captura la caja más compacta, con el logo y el título un
+   poco por debajo del centro y la derecha sin reordenar.
+   La versión de computadora no se toca. */
+@media (max-width:1060px){
+  /* Dos columnas otra vez: la marca a la izquierda ocupando las
+     dos filas, y a la derecha «LIDOM en vivo» con la fecha y
+     debajo donación, redes y fanáticos, en ese orden. */
+  .hero-in{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"brand live" "brand donate";gap:8px 20px;padding:18px 18px 16px;align-items:end}
+  /* Centrada y un poco más abajo todavía, como en la foto que
+     aprobó Omar. La marca no lleva enlaces, así que no le tapa
+     los toques a Donar ni a las redes. */
+  .brand{align-self:center;transform:translateY(8px);pointer-events:none}
+  .hero-donate{align-self:end;max-width:100%}
+  .hero-social{max-width:100%}
+}
+@media (max-width:900px){
+  /* La derecha conserva sus tamaños; quien cede un poco es la
+     marca, para que el título no se parta junto a las redes. */
+  .hero-in{padding:16px 14px 14px;gap:6px 16px}
+  .logo-badge{border-radius:18px;padding:4px}
+  .logo-badge img{width:78px;border-radius:14px}
+  .brand{gap:14px}
+  .brand h1{font-size:clamp(34px,5.4vw,46px)}
+  .brand p{font-size:14.5px}
+}
+@media (max-width:719px){
+  /* Aquí dos columnas ya no caben: las redes solas piden unos
+     330 px, así que forzarlas partiría la derecha en varias
+     líneas y la caja saldría más alta que antes. En su lugar
+     la caja se compacta de verdad: menos relleno, menos
+     separación y «LIDOM en vivo» en la misma línea que la
+     fecha cuando el ancho lo permite. Sin hueco bajo el logo. */
+  .hero-in{grid-template-columns:minmax(0,1fr);grid-template-areas:"brand" "live" "donate";gap:8px;padding:14px 14px 12px}
+  .brand{align-self:auto;transform:none}
+  .logo-badge img{width:82px}
+  .brand h1{font-size:clamp(34px,9vw,40px)}
+  .brand p{font-size:14.5px;margin-top:4px}
+  .hero-live{display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+  .hero-live .date{margin-top:0}
+  .hero-donate{align-self:auto;gap:7px}
+}
+@media (max-width:380px){
+  .logo-badge img{width:74px}
+  .brand{gap:12px}
+  .brand h1{font-size:33px}
+  .brand p{font-size:14px}
+}
+/* Celular real (Omar, 2026-12-21, «el ajuste del encabezado no se
+   nota en el app»): el navegador de Omar dibuja cerca de 980 px
+   (modo escritorio), pero el app es un WebView con
+   width=device-width y en su telefono cae en unos 360 px CSS, o
+   sea en este rango de una columna, donde el primer ajuste solo
+   recortaba relleno y no se notaba. La causa del alto aqui es que
+   dos filas se partian: «LIDOM en vivo» con la fecha y la fila de
+   redes, que pedian mas ancho del que hay. Ahora cada fila cabe en
+   una linea, el logo cede un poco y la caja pierde unos 60-70 px
+   de verdad. La derecha conserva su orden; la TV no cae aqui. */
+@media (max-width:719px){
+  .hero-in{padding:12px 12px 10px;gap:7px}
+  .brand{gap:12px}
+  .logo-badge img{width:68px}
+  .brand h1{font-size:36px}
+  .brand p{font-size:13.5px;line-height:1.25;margin-top:3px}
+  .hero-live{flex-wrap:nowrap;gap:8px}
+  .live-badge{font-size:12.5px;letter-spacing:1.1px;padding:5px 11px;gap:7px;white-space:nowrap}
+  .hero-live .date{font-size:13px;white-space:nowrap}
+  .hero-donate{gap:6px}
+  .hero-donate-btn{min-height:36px;padding:5px 16px}
+  .hero-social{flex-wrap:nowrap;gap:6px}
+  .hero-social-label{font-size:14px;letter-spacing:.4px;white-space:nowrap}
+  .hero-fb{min-height:36px;font-size:14px;gap:7px;padding:3px 13px 3px 4px}
+  .hero-fb .ico{width:25px;height:25px}
+  .hero-ico{width:36px;height:36px;min-height:36px}
+  .presence-pill{font-size:13px;padding:4px 11px}
+}
+@media (max-width:380px){
+  .logo-badge img{width:64px}
+  .brand h1{font-size:34px}
+  .live-badge{font-size:11.5px;letter-spacing:1px;padding:4px 9px;gap:6px}
+  .live-badge .dot{width:7px;height:7px}
+  .hero-live .date{font-size:12px}
+  .hero-social-label{font-size:13px}
+  .hero-fb{font-size:13.5px;padding:3px 11px 3px 4px}
+  .hero-ico{width:34px;height:34px;min-height:34px}
+}
+/* En oscuro, texto pequeno que en claro es rojo pasa a blanco
+   (va al final para ganar a las reglas base) */
+@media (prefers-color-scheme: dark){
+  .racha-p,.stat-row:first-of-type .value,.ticket .where .vendor-note,
+  .usdt-warn,.app-kicker,.app-install summary::after{color:#fff}
+}
+
+/* ---------- modo automático según la jornada (Omar, 2026-12-21) ----------
+   La página cuenta los juegos de la jornada y elige sola: tres,
+   lo de siempre; dos, los partidos más «La tabla viva» en la
+   tercera columna (en celular la tabla baja debajo, para que
+   nadie pierda video); uno, el partido grande con la tabla o la
+   serie al lado; ninguno, estado de pausa. Visión Monitores
+   muestra únicamente partidos en vivo (el demorado cuenta): un
+   juego que no arranca o que ya terminó no activa pantalla, y la
+   tabla nunca entra ahí. */
+.monitor-btn:disabled{cursor:default;opacity:.62;box-shadow:none}
+.monitor-btn:disabled:hover{border-color:var(--blue)}
+.monitor-btn:disabled .rec-dot{background:#8fa9c4;box-shadow:none}
+.screens.mode-2{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(290px,.84fr)}
+.screens.mode-1{grid-template-columns:minmax(0,2.15fr) minmax(290px,1fr)}
+.screens.mode-pause{grid-template-columns:minmax(0,1fr)}
+.live-panel{background:linear-gradient(165deg,#071a33 0%,var(--blue-deep) 58%,#2a0a18 135%);color:#fff;border:1px solid #1d3d63;border-radius:var(--radius);box-shadow:var(--shadow);padding:20px 18px;min-width:0;align-self:start}
+.live-panel .lp-kicker{font-family:"Barlow Condensed",sans-serif;font-size:15px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;color:#c7d6e8;margin:0}
+.live-panel h3{font-family:"Barlow Condensed",sans-serif;font-size:38px;line-height:.95;font-weight:800;text-transform:uppercase;letter-spacing:.5px;margin:3px 0 0}
+.live-panel h3::after{content:"";display:block;width:58px;height:5px;background:var(--red);border-radius:3px;margin-top:8px}
+.live-panel .lp-sub{color:#b9cbe0;font-size:13.5px;margin:9px 0 14px}
+.lp-rows{display:grid;gap:8px}
+.lp-row{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.09);border-radius:10px;padding:8px 12px;min-width:0}
+.lp-row .lp-pos{font-family:"Barlow Condensed",sans-serif;font-size:19px;font-weight:800;color:#c7d6e8;width:20px;text-align:center;flex:none;font-variant-numeric:tabular-nums}
+.lp-row .badge{width:30px;height:30px;font-size:12px}
+.lp-row .lp-team{font-weight:700;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lp-row .lp-tie{font-size:11.5px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:#0a1f33;background:#ffd400;border-radius:999px;padding:1px 7px;flex:none}
+.lp-row .lp-rec{margin-left:auto;font-variant-numeric:tabular-nums;font-weight:800;white-space:nowrap}
+.lp-row .lp-gb{color:#9fb6d0;font-size:13px;white-space:nowrap;min-width:38px;text-align:right;font-variant-numeric:tabular-nums}
+.live-panel h4{font-family:"Barlow Condensed",sans-serif;font-size:21px;font-weight:800;text-transform:uppercase;letter-spacing:.7px;margin:18px 0 8px}
+.lp-scenario{border-top:1px solid rgba(255,255,255,.16);padding:9px 0 2px}
+.lp-scenario strong{display:block;font-size:14.5px}
+.lp-scenario span{color:#c7d6e8;font-size:13.5px;line-height:1.4}
+.lp-note{color:#9fb6d0;font-size:12.5px;margin:12px 0 0}
+.lp-links{display:grid;gap:8px;margin-top:10px}
+.lp-links a{display:flex;align-items:center;gap:10px;background:var(--red);color:#fff;text-decoration:none;font-weight:700;border-radius:10px;padding:10px 14px;min-height:44px;line-height:1.15}
+.lp-links a.secondary{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25)}
+.lp-links a:hover{background:var(--red-hover)}
+.lp-links a.secondary:hover{background:rgba(255,255,255,.18)}
+.lp-links small{display:block;font-weight:500;color:#dbe7f5;font-size:12px}
+/* Estado de pausa: previa, no pantalla vacía. */
+.pause-wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;align-items:start;min-width:0}
+.pause-hero{background:linear-gradient(155deg,#071a33 0%,var(--blue-deep) 55%,var(--red-deep) 145%);color:#fff;border-radius:var(--radius);box-shadow:var(--shadow);padding:26px 24px;min-width:0}
+.pause-hero .lp-kicker{font-family:"Barlow Condensed",sans-serif;font-size:16px;font-weight:700;letter-spacing:1.8px;text-transform:uppercase;color:#c7d6e8;margin:0}
+.pause-hero h3{font-family:"Barlow Condensed",sans-serif;font-size:clamp(38px,5vw,58px);line-height:.95;font-weight:800;text-transform:uppercase;margin:5px 0 0}
+.pause-hero h3::after{content:"";display:block;width:66px;height:6px;background:var(--red);border-radius:3px;margin-top:10px}
+.pause-hero p{color:#dbe7f5;margin:12px 0 0;font-size:16px}
+.pause-count{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.pause-count div{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:9px 14px;text-align:center;min-width:76px}
+.pause-count strong{display:block;font-family:"Barlow Condensed",sans-serif;font-size:32px;line-height:1;font-variant-numeric:tabular-nums}
+.pause-count span{color:#b9cbe0;font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase}
+.pause-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;min-width:0}
+.pause-card h3{font-family:"Barlow Condensed",sans-serif;font-size:27px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;margin:0 0 6px}
+.pause-card h4{font-family:"Barlow Condensed",sans-serif;font-size:21px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;margin:18px 0 4px}
+.pause-card .sub{color:var(--muted);font-size:14px;margin:0 0 10px}
+.pause-qualified{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px;margin:10px 0 4px}
+.pause-qualified div{display:flex;align-items:center;gap:9px;background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:8px 11px;min-width:0;font-weight:700}
+.pause-qualified .badge{width:30px;height:30px;font-size:12px}
+.pause-qualified small{color:var(--muted);font-weight:600}
+.pause-cross{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);padding:11px 0;flex-wrap:wrap;min-width:0}
+.pause-cross .when{margin-left:auto;text-align:right;color:var(--muted);font-size:13.5px}
+.pause-cross .when strong{display:block;color:var(--ink);font-size:16px;white-space:nowrap}
+.pause-news{border-top:1px solid var(--line);padding:10px 0 2px}
+.pause-news strong{display:block;line-height:1.25}
+.pause-news span{color:var(--muted);font-size:14px}
+@media (max-width:1080px){
+  /* La tabla no le quita video a nadie: los dos juegos se reparten
+     el ancho y la tabla baja debajo a todo el ancho. */
+  .screens.mode-2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .screens.mode-2 .screen:first-child{grid-column:auto}
+  .screens.mode-2 .live-panel{grid-column:1/-1}
+  .screens.mode-1{grid-template-columns:minmax(0,1fr)}
+  .pause-wrap{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:680px){
+  .screens.mode-2,.screens.mode-1{grid-template-columns:minmax(0,1fr)}
+  .screens.mode-2 .live-panel{grid-column:auto}
+  .pause-qualified{grid-template-columns:minmax(0,1fr)}
+  .live-panel h3{font-size:33px}
+}
+/* Visión Monitores: solo cámaras de partidos en vivo. La tabla, la
+   pausa y todo juego que no esté en vivo quedan fuera, y la
+   cuadrícula se acomoda a cuántas cámaras haya de verdad. */
+body.monitor-mode .screens .live-panel,body.monitor-mode .screens .pause-wrap{display:none}
+body.monitor-mode .screens .screen:not([data-live-now="true"]){display:none}
+body.monitor-mode .screens[data-live-count="1"]{grid-template-columns:minmax(0,min(calc(100vw - 32px),calc((100dvh - 124px)*16/9)))}
+body.monitor-mode .screens[data-live-count="2"]{grid-template-columns:repeat(2,minmax(0,min(calc((100vw - 46px)/2),calc((100dvh - 124px)*16/9))))}
+@media (max-width:700px) and (orientation:portrait){
+  body.monitor-mode .screens[data-live-count="1"]{grid-template-columns:minmax(0,calc(100vw - 24px))}
+  body.monitor-mode .screens[data-live-count="2"]{grid-template-columns:minmax(0,min(calc(100vw - 24px),calc((100dvh - 116px)*8/9)))}
+}
+@media (max-height:520px) and (orientation:landscape){
+  body.monitor-mode .screens[data-live-count="1"]{grid-template-columns:minmax(0,min(calc(100vw - 32px),calc((100dvh - 96px)*16/9)))}
+  body.monitor-mode .screens[data-live-count="2"]{grid-template-columns:repeat(2,minmax(0,min(calc((100vw - 46px)/2),calc((100dvh - 96px)*16/9))))}
+}
+
+/* Tarjeta «Hasta la próxima»: los eliminados confirmados, con sus
+   mascotas llorando. Oculta hasta que el LIDOM Diario confirme la
+   eliminación con los finales y active ELIMINATED_CARD. En días de
+   juego cierra el home bajo las pantallas y la tabla viva, a todo el
+   ancho; en la pausa entra en la previa, bajo los clasificados. */
+.eliminated-card{margin-top:20px}
+.eliminated-card img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:var(--radius);box-shadow:var(--shadow)}
+.pause-card .eliminated-card{margin:14px 0 6px}
+body.monitor-mode .eliminated-card{display:none}
 </style>
 </head>
 <body>
@@ -727,18 +1008,105 @@ footer p{margin:12px 2px 0}
 </dialog>
 
 <main class="wrap">
+  <!-- Espacio permanente de la app: el pop-up sale una vez al día,
+       pero esta franja se queda aquí para quien lo cierre y quiera
+       encontrar la descarga después. -->
+  <section class="app-strip" id="app-android" data-platform="other" aria-labelledby="appAndroidTitle">
+    <div class="app-strip-main">
+      <span class="app-icon" aria-hidden="true">
+        <svg viewBox="0 0 48 48" role="img">
+          <path class="antenna" d="M15.5 5.5 19.5 12M32.5 5.5 28.5 12"/>
+          <path class="head" d="M9 23c0-7.7 6.7-13 15-13s15 5.3 15 13v1.5H9Z"/>
+          <circle class="eye" cx="18" cy="18" r="1.9"/>
+          <circle class="eye" cx="30" cy="18" r="1.9"/>
+          <rect class="body" x="11" y="28" width="26" height="14" rx="4"/>
+        </svg>
+      </span>
+      <div class="app-copy">
+        <p class="app-kicker">App de Android · Versión 1.2 · Menos de 1 MB</p>
+        <h2 id="appAndroidTitle">Lleva los tres partidos contigo</h2>
+        <p class="app-copy-android">Descárgala en este equipo y entra directo a Pa' la pelota desde tu celular o tablet, sin buscar la página cada noche.</p>
+        <p class="app-copy-other">Disponible para celulares y tablets Android. Si ahora estás en iPhone o computadora, cópiate el enlace y ábrelo después en tu Android.</p>
+      </div>
+      <div class="app-actions">
+        <a class="app-download-btn" id="appDownloadBtn" href="./Pa-la-pelota-1.2.apk" download>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m6.5 10.5 5.5 5.5 5.5-5.5"/><path d="M4 20h16"/></svg>
+          Descargar la app
+        </a>
+        <button type="button" class="app-copy-link-btn" id="appCopyLinkBtn">Copiar enlace</button>
+      </div>
+    </div>
+    <details class="app-install">
+      <summary>Cómo instalarla</summary>
+      <div class="app-install-body">
+        <ol>
+          <li>Toca <strong>Descargar la app</strong> y espera a que termine la descarga.</li>
+          <li>Abre <strong>Pa-la-pelota-1.2.apk</strong> desde tus descargas.</li>
+          <li>Android te avisará que viene de fuera de la tienda. Permite la instalación desde tu navegador y confirma la instalación; es normal en las apps que se descargan directo.</li>
+        </ol>
+        <p>Para ver los partidos en vivo recomendamos <strong>Android 8 o más reciente</strong>. La app está pensada primero para celulares y tablets; también se puede instalar en Android TV Box y en proyectores Android, aunque en TV el rendimiento depende del equipo.</p>
+      </div>
+    </details>
+  </section>
+  <script>
+  (function(){
+    var strip = document.getElementById("app-android");
+    if (!strip) return;
+    var ua = navigator.userAgent || "";
+    /* Dentro de la propia app no hace falta anunciar la descarga:
+       esa visita ya la tiene instalada y el espacio le restaría
+       pantalla a los partidos. */
+    if (/PaLaPelotaApp\//i.test(ua)) { strip.hidden = true; return; }
+    var platform = "";
+    try { platform = (navigator.userAgentData && navigator.userAgentData.platform) || ""; } catch(e){}
+    if (/Android/i.test(ua) || /Android/i.test(platform)) strip.dataset.platform = "android";
+
+    var download = document.getElementById("appDownloadBtn");
+    if (download) download.addEventListener("click", function(){
+      if (typeof window.gtag === "function") {
+        window.gtag("event", "descarga_app_android", {
+          event_category:"app_android", event_label:"franja_permanente",
+          plataforma:strip.dataset.platform
+        });
+      }
+    });
+
+    var copyBtn = document.getElementById("appCopyLinkBtn");
+    if (!copyBtn || !download) return;
+    copyBtn.addEventListener("click", function(){
+      var url = new URL(download.getAttribute("href"), window.location.href).href;
+      function done(){
+        copyBtn.textContent = "Enlace copiado";
+        setTimeout(function(){ copyBtn.textContent = "Copiar enlace"; }, 2200);
+      }
+      function fallback(){
+        var ta = document.createElement("textarea");
+        ta.value = url; ta.setAttribute("readonly", "");
+        ta.style.position = "fixed"; ta.style.opacity = "0";
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand("copy"); done(); }
+        catch(e){ copyBtn.textContent = "Copia el enlace del botón"; }
+        document.body.removeChild(ta);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(done, fallback);
+      } else fallback();
+    });
+  })();
+  </script>
   <div class="screens-head">
     <h2 id="screensTitle">Las 3 pantallas</h2>
-    <span class="hint">Toca una pantalla para activar su sonido. Cada una muestra la transmisión del canal oficial del equipo local, con su marcador actualizado en tiempo real.</span>
+    <span class="hint" id="screensHint">Toca una pantalla para activar su sonido. Cada una muestra la transmisión del canal oficial del equipo local, con su marcador actualizado en tiempo real.</span>
     <button type="button" class="monitor-btn" id="monitorOpenBtn" aria-haspopup="dialog" aria-expanded="false">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="8" height="6" rx="1"/><rect x="13" y="4" width="8" height="6" rx="1"/><rect x="8" y="12" width="8" height="6" rx="1"/><path d="M12 18v2M8.5 21h7"/></svg>
-      Visión Monitores
+      <span id="monitorBtnLabel">Visión Monitores</span>
       <span class="rec-dot" aria-hidden="true"></span>
     </button>
   </div>
   <section class="screens" id="screens" aria-label="Pantallas de los partidos"></section>
+  <section class="eliminated-card" id="eliminatedCard" aria-label="Hasta la próxima: los equipos eliminados" hidden></section>
 
-  <div class="monitor-bar" id="monitorBar" role="dialog" aria-modal="true" aria-label="Visión Monitores: los tres partidos como cámaras de seguridad" hidden>
+  <div class="monitor-bar" id="monitorBar" role="dialog" aria-modal="true" aria-label="Visión Monitores: los partidos en vivo como cámaras de seguridad" hidden>
     <span class="monitor-bar-title"><span class="rec-dot" aria-hidden="true"></span>Visión Monitores<span class="monitor-bar-sub">Centro de monitoreo · LIDOM</span></span>
     <span class="monitor-bar-right">
       <span class="monitor-clock" id="monitorClock" aria-hidden="true"></span>
@@ -1065,27 +1433,49 @@ var STANDINGS = [
    de MLB y reemplaza los de «Resultados», para que la sección nunca
    quede vacía al cambiar el día; lo incrustado es el respaldo y se
    muestra con su fecha si la petición falla. */
+/* ELIMINADOS:INICIO — lo activa el LIDOM Diario con
+   hidden_files/eliminados/activar_tarjeta.py, solo con la eliminación
+   confirmada por los finales. null = tarjeta oculta. */
+var ELIMINATED_CARD = null;
+/* ELIMINADOS:FIN */
+function eliminatedCardHTML(){
+  if (!ELIMINATED_CARD || !ELIMINATED_CARD.image) return "";
+  return '<div class="eliminated-card"><img src="' + escHTML(ELIMINATED_CARD.image) +
+    '" alt="' + escHTML(ELIMINATED_CARD.alt || "Hasta la próxima") +
+    '" width="1600" height="900" loading="lazy" decoding="async"></div>';
+}
+function refreshEliminatedCard(mode){
+  var el = document.getElementById("eliminatedCard");
+  if (!el) return;
+  /* En pausa la tarjeta vive dentro de la previa, bajo los
+     clasificados, así que el hueco del home se queda oculto y no
+     sale dos veces. */
+  var html = mode === "pause" ? "" : eliminatedCardHTML();
+  el.innerHTML = html;
+  el.hidden = !html;
+}
+
 var NEWS = {
-  date:"2026-12-09",
+  date:"2026-12-21",
   items:[
-    { tag:"Resultados", team:"toros", title:"Toros 4-0 Águilas",
-      text:"Blanqueada de los Toros en el Estadio Cibao." },
-    { tag:"Resultados", team:"estrellas", title:"Estrellas 7-2 Escogido",
-      text:"Las Estrellas se mantienen en el primer lugar de la tabla." },
-    { tag:"Resultados", team:"licey", title:"Licey 4-3 Gigantes",
-      text:"Segunda victoria seguida de los Tigres en el Quisqueya." },
-    { tag:"Movimientos", team:"licey", title:"Pipe Urueta es el nuevo dirigente del Licey" },
-    { tag:"Movimientos", team:"escogido", title:"El Escogido contrató a Matt Foster y Art Warren",
-      text:"Ambos relevistas se unen a los Leones." },
-    { tag:"Movimientos", team:"aguilas", title:"Las Águilas firmaron a Darío Agrazal",
-      text:"Derecho panameño." },
-    { tag:"Movimientos", team:"toros", title:"Los Toros contrataron a Jordan Beck y Braxton Fulford" }
+    { tag:"Previa", team:"licey", title:"¡Vladimir Guerrero Jr. debuta este lunes de azul en el Quisqueya!",
+      text:"El Licey confirmó su debut para este lunes 21 a las 7:15 p. m. ante las Estrellas. Vladi Jr. llegó a los Tigres el 17 de noviembre, desde los Toros, y los tres partidos de la jornada arrancan a la misma hora." },
+    { tag:"Resultados", team:"licey", title:"Licey 14-6 Estrellas y clasificó al Round Robin",
+      text:"Los Tigres sellaron su pase el domingo en San Pedro con 15 hits, grand slam de Triston Casas, que remolcó cuatro, y tres hits de Gurriel Jr." },
+    { tag:"Resultados", team:"aguilas", title:"Águilas 9-3 Escogido: a una victoria del último boleto",
+      text:"Devin Smeltzer tiró seis entradas de dos carreras en el Quisqueya y las Águilas llegaron a .500 por primera vez. Hoy clasifican si le ganan al Escogido en Santiago o si los Gigantes pierden." },
+    { tag:"Resultados", team:"gigantes", title:"Gigantes 7-1 Toros y sigue vivo en la pelea",
+      text:"Jonrón de tres carreras de Deyvison De Los Santos en San Francisco. Los Gigantes necesitan ganar sus dos juegos y que las Águilas pierdan los dos para empatar en el cuarto lugar." },
+    { tag:"Tabla", team:"estrellas", title:"Las Estrellas aseguraron el primer lugar de la serie regular",
+      text:"Con 29-19, nadie les quita el primer puesto. Escogido y Licey también están clasificados, los Toros quedaron eliminados y el último boleto se lo juegan Águilas y Gigantes: solo un cibaeño va al Round Robin." },
+    { tag:"Recta final", title:"La serie regular cierra este martes 22",
+      text:"Quedan dos fechas de la regular, del 23 al 26 hay pausa por Navidad y el domingo 27 arranca el Round Robin con dos partidos por día. Aquí los ves todos en el mismo lugar." }
   ],
   links:[
-    { label:"Resumen en video", source:"YouTube", url:"https://youtube.com/shorts/kUdHSiw6a0s" },
-    { label:"Video de tablas", source:"YouTube", url:"https://youtube.com/shorts/i5EB0q6wmZI" },
-    { label:"Resumen en Facebook", source:"Facebook", url:"https://facebook.com/reel/2187263968540492/" },
-    { label:"Tablas en Facebook", source:"Facebook", url:"https://facebook.com/reel/1018514207399382/" }
+    { label:"Resumen en video", source:"YouTube", url:"https://youtube.com/shorts/2ki3Ht8DSOQ" },
+    { label:"Video de tablas", source:"YouTube", url:"https://youtube.com/shorts/40xAhMbLjRQ" },
+    { label:"Resumen en Facebook", source:"Facebook", url:"https://www.facebook.com/reel/2167130560832313/" },
+    { label:"Tablas en Facebook", source:"Facebook", url:"https://www.facebook.com/reel/1170930062522522/" }
   ]
 };
 
@@ -1242,6 +1632,421 @@ var gamecastEls = [];
 var screenPlayers = [];
 var ytApiReady = false;
 
+
+/* ================= Modo automático según la jornada =================
+   Omar, 2026-12-21: la página elige sola según cuántos juegos
+   traiga la jornada, para no editarla a la carrera el 27. Tres,
+   lo de siempre. Dos, los partidos más «La tabla viva». Uno, el
+   partido grande con la tabla o la serie. Ninguno hoy, estado de
+   pausa con la próxima jornada. Y Visión Monitores muestra
+   únicamente partidos en vivo: «solo deben salir pantallas si hay
+   juegos en vivo; si no existe partido no se activa una pantalla».
+   El demorado cuenta como vivo, porque es un partido en curso. */
+/* MODE-LOGIC-START */
+var KNOWN_PHASES = {
+  /* Temporada 2026-27: la regular cierra el 22 de diciembre, del
+     23 al 26 hay pausa por Navidad y el domingo 27 arranca el
+     Round Robin. Hace falta porque la API puede marcar la
+     postemporada con el mismo tipo de la regular, y sin este
+     corte los juegos del Round Robin se sumarían a la tabla de la
+     regular. Si la API sí distingue el tipo, el tipo manda. */
+  "2026": { regularEnd:"2026-12-22", roundRobinStart:"2026-12-27" }
+};
+function seasonStartYear(iso){
+  var y = parseInt(String(iso).slice(0, 4), 10);
+  var m = parseInt(String(iso).slice(5, 7), 10);
+  return m >= 9 ? y : y - 1;
+}
+function phaseForGame(dateISO, gameType){
+  var t = String(gameType || "").toUpperCase();
+  if (t === "W" || t === "C") return "final";
+  if (t && t !== "R") return "roundrobin";
+  var known = KNOWN_PHASES[seasonStartYear(dateISO)];
+  if (known && dateISO >= known.roundRobinStart) return "roundrobin";
+  return "regular";
+}
+function phaseForDay(day){
+  var phases = (day.games || []).map(function(g){
+    return phaseForGame(day.date, g.gameType);
+  });
+  if (phases.indexOf("final") >= 0) return "final";
+  if (phases.indexOf("roundrobin") >= 0) return "roundrobin";
+  return "regular";
+}
+var apiScheduleAnswered = false;
+function screensModeForDay(day, today){
+  today = today || TODAY;
+  var n = (day && day.games || []).length;
+  if (!n) return "pause";
+  /* Jornada futura: hoy no hay partidos, así que la página es una
+     previa digna en vez de pantallas sin transmisión. Una jornada
+     pasada solo se da por cerrada cuando la API ya respondió y no
+     trajo nada próximo; antes de eso se queda el respaldo
+     incrustado, que es lo que la página siempre hizo al cargar. */
+  if (day.date > today) return "pause";
+  if (day.date < today && apiScheduleAnswered) return "pause";
+  if (n === 1) return "1";
+  if (n === 2) return "2";
+  return "3";
+}
+function isLiveNowKind(kind){
+  return kind === "live" || kind === "delayed";
+}
+function liveScreenIndexes(kinds){
+  var out = [];
+  kinds.forEach(function(kind, i){ if (isLiveNowKind(kind)) out.push(i); });
+  return out;
+}
+/* Texto del botón de monitores: con juegos en vivo se activa y
+   dice cuántas cámaras hay; sin ninguno no abre una vista vacía,
+   sino que avisa a qué hora arranca el próximo. */
+function monitorButtonState(kinds, games){
+  var live = liveScreenIndexes(kinds).length;
+  if (live) return { enabled:true, live:live,
+    label:"Visión Monitores" + (live === 1 ? " · 1 en vivo" : " · " + live + " en vivo") };
+  var next = null;
+  kinds.forEach(function(kind, i){
+    if (kind !== "pre" || !games[i]) return;
+    if (!next || String(games[i].gameDate || "9999") < String(next.gameDate || "9999")) next = games[i];
+  });
+  if (next && next.time) return { enabled:false, live:0,
+    label:"Monitores desde las " + next.time };
+  if (next) return { enabled:false, live:0, label:"Monitores al comenzar" };
+  return { enabled:false, live:0, label:"Sin juegos en vivo" };
+}
+/* Tabla desde finales. Los empates en porcentaje comparten
+   posición y se marcan como empate: el desempate oficial de la
+   liga no lo conocemos, así que la página no lo inventa. */
+function tallyFinals(finals, teamKeys){
+  var tally = {};
+  teamKeys.forEach(function(k){ tally[k] = { team:k, w:0, l:0, streak:"" }; });
+  finals.slice().sort(function(a, b){
+    return a.date < b.date ? -1 : a.date > b.date ? 1
+      : String(a.when || "") < String(b.when || "") ? -1 : 1;
+  }).forEach(function(g){
+    [[g.winner, "W"], [g.loser, "L"]].forEach(function(pair){
+      var t = tally[pair[0]];
+      if (!t) return;
+      if (pair[1] === "W") t.w++; else t.l++;
+      t.streak = t.streak.charAt(0) === pair[1]
+        ? pair[1] + (parseInt(t.streak.slice(1), 10) + 1) : pair[1] + "1";
+    });
+  });
+  return rankRows(teamKeys.map(function(k){ return tally[k]; }));
+}
+function rankRows(rows){
+  rows.sort(function(a, b){
+    var pa = a.w + a.l ? a.w / (a.w + a.l) : 0;
+    var pb = b.w + b.l ? b.w / (b.w + b.l) : 0;
+    return pb !== pa ? pb - pa : b.w !== a.w ? b.w - a.w : a.l - b.l;
+  });
+  var leader = rows[0];
+  rows.forEach(function(r, i){
+    r.pct = r.w + r.l ? r.w / (r.w + r.l) : null;
+    r.gb = leader ? ((leader.w - r.w) + (r.l - leader.l)) / 2 : 0;
+    r.pos = i + 1;
+    if (i && rows[i-1].pct !== null && r.pct === rows[i-1].pct) r.pos = rows[i-1].pos;
+  });
+  rows.forEach(function(r){
+    r.tied = r.pct !== null && rows.some(function(o){
+      return o !== r && o.pct === r.pct;
+    });
+  });
+  return rows;
+}
+/* Escenarios de la noche: todas las combinaciones de los juegos
+   que faltan por terminar, con la tabla que dejaría cada una.
+   Solo aritmética; nada de probabilidades ni desempates. */
+function nightScenarios(finals, teamKeys, pending, dateISO){
+  var out = [];
+  var total = Math.pow(2, pending.length);
+  for (var mask = 0; mask < total; mask++){
+    var winners = [], extra = [];
+    pending.forEach(function(g, i){
+      var winner = (mask >> i) & 1 ? g.home : g.away;
+      winners.push(winner);
+      extra.push({ date:dateISO, when:g.gameDate || "", away:g.away, home:g.home,
+        winner:winner, loser:winner === g.away ? g.home : g.away });
+    });
+    out.push({ winners:winners, rows:tallyFinals(finals.concat(extra), teamKeys) });
+  }
+  return pending.length ? out : [];
+}
+/* MODE-LOGIC-END */
+
+var seasonFinals = null;       /* null = todavía cargando */
+var seasonFinalsFailed = false;
+var livePanelEl = null;
+var pauseCountdownTimer = null;
+
+function finalsForPhase(phase){
+  var base = (seasonFinals || []).filter(function(g){ return g.phase === phase; });
+  /* Un juego de hoy que termina con la página abierta entra de una
+     vez, sin esperar a recargar. Se deduplica por gamePk y, si no
+     lo hay, por fecha y cruce. */
+  screenPlayers.forEach(function(sp){
+    if (!sp || sp.stateKind !== "final") return;
+    if (typeof sp.awayScore !== "number" || typeof sp.homeScore !== "number") return;
+    if (sp.awayScore === sp.homeScore) return;
+    if (phaseForGame(currentDay.date, sp.game.gameType) !== phase) return;
+    var seen = base.some(function(g){
+      return (sp.game.gamePk && g.pk === sp.game.gamePk) ||
+        (g.date === currentDay.date && g.away === sp.game.away && g.home === sp.game.home);
+    });
+    if (seen) return;
+    base.push({ pk:sp.game.gamePk || null, date:currentDay.date,
+      when:sp.game.gameDate || "", phase:phase,
+      away:sp.game.away, home:sp.game.home,
+      awayScore:sp.awayScore, homeScore:sp.homeScore,
+      winner:sp.awayScore > sp.homeScore ? sp.game.away : sp.game.home,
+      loser:sp.awayScore > sp.homeScore ? sp.game.home : sp.game.away });
+  });
+  return base;
+}
+function teamsForPhase(phase, finals){
+  if (phase === "regular") return Object.keys(TEAMS);
+  var seen = {}, out = [];
+  function add(k){ if (k && !seen[k]){ seen[k] = 1; out.push(k); } }
+  (currentDay.games || []).forEach(function(g){ add(g.away); add(g.home); });
+  finals.forEach(function(g){ add(g.away); add(g.home); });
+  return out;
+}
+function alertaLinksHTML(cls){
+  if (NEWS.date !== TODAY || !NEWS.links || !NEWS.links.length) return "";
+  return '<div class="' + cls + '">' + NEWS.links.map(function(l, i){
+    return '<a' + (i ? ' class="secondary"' : '') + ' href="' + escHTML(l.url) +
+      '" target="_blank" rel="noopener"><span aria-hidden="true">▶</span><span>' +
+      escHTML(l.label) + '<small>Alerta Deportes en ' +
+      escHTML(l.source || "YouTube") + '</small></span></a>';
+  }).join("") + '</div>';
+}
+function lpRowsHTML(rows, anyPlayed){
+  return '<div class="lp-rows">' + rows.map(function(r){
+    return '<div class="lp-row"><span class="lp-pos">' + (anyPlayed ? r.pos : "–") +
+      '</span>' + badge(r.team) +
+      '<span class="lp-team">' + TEAMS[r.team].short + '</span>' +
+      (r.tied ? '<span class="lp-tie">Empate</span>' : '') +
+      '<span class="lp-rec">' + r.w + '-' + r.l + '</span>' +
+      '<span class="lp-gb">' + (anyPlayed && r.gb ? r.gb.toFixed(1) : "—") + '</span></div>';
+  }).join("") + '</div>';
+}
+function scenarioLine(rows){
+  return rows.map(function(r){
+    return r.pos + ". " + TEAMS[r.team].short + " " + r.w + "-" + r.l +
+      (r.tied ? " (empate)" : "");
+  }).join(" · ");
+}
+function renderLivePanel(){
+  if (!livePanelEl) return;
+  var phase = phaseForDay(currentDay);
+  var titles = { regular:["La tabla de la", "Serie regular"],
+                 roundrobin:["La tabla del", "Round Robin"],
+                 final:["Así va", "La final"] };
+  var head = titles[phase] || titles.regular;
+  var html = '<p class="lp-kicker">' + head[0] + '</p><h3>' + head[1] + '</h3>';
+  if (!seasonFinals && !seasonFinalsFailed){
+    livePanelEl.innerHTML = html +
+      '<p class="lp-sub">Cargando la tabla desde los resultados oficiales…</p>';
+    return;
+  }
+  if (!seasonFinals && phase !== "regular"){
+    livePanelEl.innerHTML = html +
+      '<p class="lp-sub">La tabla no está disponible por ahora. Los partidos siguen aquí arriba y el marcador de cada pantalla no depende de esta consulta.</p>' +
+      alertaLinksHTML("lp-links");
+    return;
+  }
+  var finals = finalsForPhase(phase);
+  var teamKeys = teamsForPhase(phase, finals);
+  var rows, anyPlayed = finals.length > 0;
+  if (!seasonFinals){
+    /* Solo la regular tiene respaldo incrustado; una tabla del
+       Round Robin no se inventa si la API no respondió. */
+    rows = rankRows(teamKeys.map(function(k){
+      var st = STANDINGS.filter(function(x){ return x.team === k; })[0] || {w:0,l:0};
+      return { team:k, w:st.w, l:st.l, streak:st.streak || "" };
+    }));
+    anyPlayed = true;
+    finals = null;
+  } else rows = tallyFinals(finals, teamKeys);
+
+  if (phase === "final" && teamKeys.length === 2){
+    html += '<p class="lp-sub">' + (anyPlayed
+      ? "La serie se cuenta solo con los juegos finales de la final."
+      : "La serie todavía no tiene juegos finalizados.") + '</p>' +
+      lpRowsHTML(rows, anyPlayed);
+  } else {
+    html += '<p class="lp-sub">' + (anyPlayed
+      ? "Calculada juego a juego desde los finales oficiales. Los empates en porcentaje se marcan como empate."
+      : "Todavía sin juegos finalizados en esta fase: así arrancan los equipos.") + '</p>' +
+      lpRowsHTML(rows, anyPlayed);
+  }
+
+  var pending = (currentDay.games || []).filter(function(g, i){
+    var sp = screenPlayers[i];
+    var kind = sp ? sp.stateKind : "pre";
+    return ["pre", "live", "delayed", "suspended"].indexOf(kind) >= 0;
+  });
+  if (finals && pending.length && pending.length <= 2){
+    html += '<h4>Si gana hoy…</h4>' +
+      nightScenarios(finals, teamKeys, pending, currentDay.date).map(function(sc){
+        var names = sc.winners.map(function(k){ return TEAMS[k].short; });
+        var label = names.length === 1
+          ? "Si gana " + names[0]
+          : "Si ganan " + names.slice(0, -1).join(", ") + " y " + names[names.length-1];
+        return '<div class="lp-scenario"><strong>' + escHTML(label) +
+          '</strong><span>' + escHTML(scenarioLine(sc.rows)) + '</span></div>';
+      }).join("") +
+      '<p class="lp-note">Cada línea es la tabla que dejaría ese resultado. El desempate oficial lo decide la liga, así que un empate se queda marcado como empate.</p>';
+  } else if (finals && !pending.length){
+    html += '<p class="lp-note">La jornada de hoy ya terminó: esta es la tabla con todos sus finales incluidos.</p>';
+  }
+  var links = alertaLinksHTML("lp-links");
+  if (links) html += '<h4>El resumen de Alerta</h4>' + links;
+  livePanelEl.innerHTML = html;
+}
+
+/* ---------- estado de pausa ---------- */
+function regularIsComplete(){
+  var known = KNOWN_PHASES[seasonStartYear(TODAY)];
+  if (known && TODAY > known.regularEnd) return true;
+  return phaseForDay(currentDay) !== "regular";
+}
+function pauseNewsHTML(){
+  var items = NEWS.date >= addDaysISO(TODAY, -3)
+    ? NEWS.items.filter(function(n){ return n.tag !== "Resultados"; }) : [];
+  if (!items.length) return "";
+  return '<h4>Refuerzos y noticias</h4>' + items.map(function(n){
+    return '<div class="pause-news"><span class="news-tag">' + escHTML(n.tag) +
+      '</span><strong>' + escHTML(n.title) + '</strong>' +
+      (n.text ? '<span>' + escHTML(n.text) + '</span>' : '') + '</div>';
+  }).join("");
+}
+function renderPause(){
+  var next = currentDay.date > TODAY ? currentDay : null;
+  var complete = regularIsComplete();
+  var regularFinals = seasonFinals ? finalsForPhase("regular") : null;
+  var rows = regularFinals && regularFinals.length
+    ? tallyFinals(regularFinals, Object.keys(TEAMS))
+    : (typeof standingsData !== "undefined" && standingsData ? standingsData : STANDINGS).slice();
+  var hero;
+  if (next){
+    var first = next.games.slice().sort(function(a, b){
+      return String(a.gameDate || "9999") < String(b.gameDate || "9999") ? -1 : 1;
+    })[0];
+    hero = '<div class="pause-hero"><p class="lp-kicker">Vuelve la pelota</p>' +
+      '<h3>' + escHTML(prettyDate(next.date).replace(/ de \d{4}$/, "")) + '</h3>' +
+      '<p>' + (phaseForDay(next) === "roundrobin"
+        ? "Arranca el Round Robin con " + next.games.length +
+          (next.games.length === 1 ? " partido" : " partidos") +
+          ". Aquí los ves todos en el mismo lugar, con su marcador y su GameCast."
+        : "La próxima jornada trae " + next.games.length +
+          (next.games.length === 1 ? " partido" : " partidos") +
+          ", y aquí los ves todos en el mismo lugar.") + '</p>' +
+      (first && first.gameDate
+        ? '<div class="pause-count" id="pauseCountdown" data-target="' +
+          escHTML(first.gameDate) + '" aria-label="Cuenta regresiva al primer partido"></div>' +
+          '<p>Primer partido a las ' + escHTML(first.time) + ', hora de República Dominicana.</p>'
+        : '<p>La liga todavía no publica la hora oficial, así que no ponemos una cuenta regresiva inventada.</p>') +
+      '</div>';
+  } else {
+    hero = '<div class="pause-hero"><p class="lp-kicker">La pelota está en pausa</p>' +
+      '<h3>Sin jornada próxima</h3>' +
+      '<p>La liga no tiene partidos en los próximos días según su calendario oficial. En cuanto publique la próxima jornada, esta página la muestra sola.</p></div>';
+  }
+  var table = '<div class="pause-card"><h3>' +
+    (complete ? "Así cerró la regular" : "Así va la regular") + '</h3>' +
+    '<p class="sub">' + (seasonFinals
+      ? "Tabla calculada desde los resultados finales oficiales."
+      : seasonFinalsFailed ? "Última tabla guardada en la página."
+      : "Cargando la tabla oficial…") + '</p>' +
+    (complete ? '<div class="pause-qualified">' + rows.slice(0, 4).map(function(r, i){
+        return '<div>' + badge(r.team) + '<span>' + TEAMS[r.team].short +
+          ' <small>' + r.w + '-' + r.l + '</small></span></div>';
+      }).join("") + '</div><p class="sub">Los cuatro clasificados al Round Robin.</p>' : '') +
+    eliminatedCardHTML() +
+    '<div class="news-standings">' + rows.map(function(r, i){
+      return '<div class="news-standing"><span class="pos">' +
+        (r.pos || i+1) + '</span>' + badge(r.team) + '<span>' +
+        TEAMS[r.team].short + (r.tied ? ' · empate' : '') +
+        '</span><strong>' + r.w + '-' + r.l + '</strong></div>';
+    }).join("") + '</div>';
+  if (next){
+    table += '<h4>Los cruces que vienen</h4>' + next.games.map(function(g){
+      return '<div class="pause-cross"><div class="badges">' + badge(g.away) +
+        badge(g.home) + '</div><strong>' + TEAMS[g.away].name + ' vs ' +
+        TEAMS[g.home].name + '</strong><span class="when"><strong>' +
+        escHTML(g.time || "Hora por confirmar") + '</strong>' +
+        escHTML(g.stadium || "") + '</span></div>';
+    }).join("");
+  }
+  table += pauseNewsHTML();
+  var links = alertaLinksHTML("lp-links");
+  if (links) table += '<h4>El resumen de Alerta</h4>' + links;
+  table += '</div>';
+  screensEl.innerHTML = '<div class="pause-wrap">' + hero + table + '</div>';
+  startPauseCountdown();
+}
+function startPauseCountdown(){
+  if (pauseCountdownTimer){ clearInterval(pauseCountdownTimer); pauseCountdownTimer = null; }
+  var el = document.getElementById("pauseCountdown");
+  if (!el) return;
+  var target = new Date(el.dataset.target).getTime();
+  if (!isFinite(target)) return;
+  function tick(){
+    var ms = Math.max(0, target - Date.now());
+    var d = Math.floor(ms / 86400000);
+    var h = Math.floor(ms % 86400000 / 3600000);
+    var m = Math.floor(ms % 3600000 / 60000);
+    var s = Math.floor(ms % 60000 / 1000);
+    el.innerHTML = [[d, d === 1 ? "día" : "días"], [h, "horas"],
+                    [m, "minutos"], [s, "segundos"]].map(function(x){
+      return '<div><strong>' + x[0] + '</strong><span>' + x[1] + '</span></div>';
+    }).join("");
+  }
+  tick();
+  pauseCountdownTimer = setInterval(tick, 1000);
+}
+function refreshModePanel(){
+  if (screensModeForDay(currentDay) === "pause") renderPause();
+  else renderLivePanel();
+}
+
+/* ---------- Visión Monitores: solo en vivo ---------- */
+function updateMonitorAvailability(){
+  var btn = document.getElementById("monitorOpenBtn");
+  var label = document.getElementById("monitorBtnLabel");
+  var kinds = screenPlayers.map(function(sp){ return sp ? sp.stateKind : "pre"; });
+  var live = liveScreenIndexes(kinds);
+  screensEl.dataset.liveCount = live.length;
+  screenPlayers.forEach(function(sp, i){
+    if (!sp || !sp.card) return;
+    var on = live.indexOf(i) >= 0;
+    sp.card.dataset.liveNow = on ? "true" : "false";
+    /* Las cámaras se numeran según las que hay de verdad, así una
+       sola transmisión es CAM 1 y no CAM 3. */
+    var cam = sp.card.querySelector(".cam-name");
+    if (cam && on){
+      cam.innerHTML = '<span class="rec-dot"></span>CAM ' + (live.indexOf(i) + 1) +
+        ' · ' + escHTML(TEAMS[sp.game.away].short) + ' vs ' +
+        escHTML(TEAMS[sp.game.home].short) +
+        (sp.stateKind === "delayed" ? ' · Demorado' : '');
+    }
+  });
+  var state = monitorButtonState(kinds, currentDay.games || []);
+  if (btn){
+    btn.disabled = !state.enabled;
+    btn.setAttribute("aria-label", state.enabled
+      ? "Abrir Visión Monitores con " + state.live +
+        (state.live === 1 ? " partido en vivo" : " partidos en vivo")
+      : "Visión Monitores no disponible: " + state.label);
+  }
+  if (label) label.textContent = state.label;
+  /* Si el último juego termina con la vista abierta, la vista se
+     cierra sola en vez de quedarse en negro. */
+  if (!live.length && document.body.classList.contains("monitor-mode") &&
+      typeof closeMonitor === "function") closeMonitor();
+}
+
 /* ================= Estado real de cada partido =================
    La insignia y la escena de cada pantalla dicen el estado que
    trae la API (status.abstractGameState y status.detailedState),
@@ -1366,6 +2171,8 @@ function updateScreenState(idx, g, status, awayRuns, homeRuns){
   sp.stateKind = classifyGameState(status, currentDay.date);
   if (sp.stateKind === "pre" || sp.stateKind === "postponed" ||
       sp.stateKind === "cancelled") sp.stateConfirmedPre = true;
+  if (typeof awayRuns === "number") sp.awayScore = awayRuns;
+  if (typeof homeRuns === "number") sp.homeScore = homeRuns;
   var score = sp.stateKind === "final" ? finalScoreText(g, awayRuns, homeRuns) : null;
   if (score) sp.finalScore = score;
   else if (sp.stateKind !== "final") sp.finalScore = null;
@@ -1380,6 +2187,11 @@ function updateScreenState(idx, g, status, awayRuns, homeRuns){
     startAttempt(sp);
   }
   applyScreenState(sp);
+  /* La vista de monitores y la tabla viva siguen el estado real:
+     al comenzar un juego aparece su cámara, al terminar se apaga
+     y su final entra en la tabla sin recargar. */
+  updateMonitorAvailability();
+  if (prevKind !== sp.stateKind) renderLivePanel();
 }
 
 function clearWatchdog(sp){
@@ -1645,7 +2457,29 @@ function setScreenChannel(sp, teamKey){
 function buildScreens(day){
   currentDay = day;
   isToday = day.date === TODAY;
-  document.getElementById("screensTitle").textContent = isToday ? "Las 3 pantallas de hoy" : "Las 3 pantallas";
+  var mode = screensModeForDay(day);
+  refreshEliminatedCard(mode);
+  screensEl.className = "screens mode-" + mode;
+  screensEl.dataset.mode = mode;
+  var phase = phaseForDay(day);
+  var titles = {
+    /* Una doble jornada puede traer más de tres: la cuadrícula de
+       tres los acomoda y el título no miente con el número. */
+    "3": day.games.length > 3 ? "Las pantallas de hoy"
+       : isToday ? "Las 3 pantallas de hoy" : "Las 3 pantallas",
+    "2": "Los 2 partidos de hoy",
+    "1": phase === "final" ? "La final de hoy" : "El partido de hoy",
+    "pause": "Hoy no hay partidos"
+  };
+  var hints = {
+    "3": "Toca una pantalla para activar su sonido. Cada una muestra la transmisión del canal oficial del equipo local, con su marcador actualizado en tiempo real.",
+    "2": "Los dos partidos en vivo, con su marcador y su GameCast, y la tabla viva al lado para saber qué deja cada resultado.",
+    "1": "El partido completo en pantalla grande, con su marcador, su GameCast y la tabla al lado.",
+    "pause": "La previa de lo que viene: cuándo vuelve la pelota, los cruces, la tabla y los refuerzos del día."
+  };
+  document.getElementById("screensTitle").textContent = titles[mode];
+  var hintEl = document.getElementById("screensHint");
+  if (hintEl) hintEl.textContent = hints[mode];
   document.getElementById("partidosDate").textContent =
     (isToday ? "Hoy · " : "Próxima jornada · ") + prettyDate(day.date);
   screenPlayers.forEach(function(sp){
@@ -1659,6 +2493,13 @@ function buildScreens(day){
   gamecastEls.length = 0;
   screenPlayers.length = 0;
   liveByChannel = {};
+  livePanelEl = null;
+  if (pauseCountdownTimer){ clearInterval(pauseCountdownTimer); pauseCountdownTimer = null; }
+  if (mode === "pause"){
+    renderPause();
+    updateMonitorAvailability();
+    return;
+  }
   day.games.forEach(function(g){
     if (g.videoId){
       liveByChannel[g.home] = {
@@ -1724,6 +2565,8 @@ function buildScreens(day){
       stateKind:initialKind,
       finalScore:initialKind === "final"
         ? finalScoreText(g, g.awayScore, g.homeScore) : null,
+      awayScore:typeof g.awayScore === "number" ? g.awayScore : null,
+      homeScore:typeof g.homeScore === "number" ? g.homeScore : null,
       card:card,
       wrap:card.querySelector(".video-wrap"),
       fallback:card.querySelector(".mascot-card"),
@@ -1775,6 +2618,14 @@ function buildScreens(day){
     scorebugEls[idx] = card.querySelector(".scorebug");
     gamecastEls[idx] = gcPanel;
   });
+  if (mode === "2" || mode === "1"){
+    livePanelEl = document.createElement("aside");
+    livePanelEl.className = "live-panel";
+    livePanelEl.setAttribute("aria-label", "La tabla viva y los escenarios de la noche");
+    screensEl.appendChild(livePanelEl);
+    renderLivePanel();
+  }
+  updateMonitorAvailability();
 }
 buildScreens(currentDay);
 
@@ -2339,8 +3190,12 @@ function resetScorebug(day){
   gcSeenPitch = {};
   gcSeenOutcome = {};
   gcConfettiUntil = {};
+  /* En pausa no hay pantallas que seguir: ni se pide el feed de
+     una jornada futura ni se resucita el de una pasada. */
+  if (screensModeForDay(day) === "pause"){ liveGames = []; return; }
   liveGames = day.games.map(function(g, idx){
-    return { game:g, idx:idx, gamePk:null, loaded:false, done:false,
+    var knownPk = g.gamePk || null;
+    return { game:g, idx:idx, gamePk:knownPk, loaded:false, done:false,
       gcFallbackAt:0, abstract:null, fetching:false, fetchPromise:null,
       forceNextRender:false, lastFeedSignature:null,
       gcFallbackSignature:null, unavailableShown:false };
@@ -2546,14 +3401,16 @@ function renderPartidos(day){
       '<div><div class="teams">' + TEAMS[g.away].name + ' vs ' + TEAMS[g.home].name + '</div>' +
       '<div class="where">' + escHTML(g.stadium) + ' · canal oficial: ' + TEAMS[g.home].channel + '</div></div>' +
       '<div class="when"><strong>' + escHTML(g.time) + '</strong><span>hora RD</span></div>' +
-      '<button type="button" class="watch-btn" data-screen="screen-' + idx + '">Ver pantalla</button></div>';
+      (screensModeForDay(day) === "pause" ? '' :
+        '<button type="button" class="watch-btn" data-screen="screen-' + idx + '">Ver pantalla</button>') + '</div>';
   }).join("");
 }
 renderPartidos(currentDay);
 partidosEl.addEventListener("click", function(e){
   var btn = e.target.closest(".watch-btn");
   if (!btn) return;
-  document.getElementById(btn.dataset.screen).scrollIntoView({behavior:"smooth", block:"center"});
+  var target = document.getElementById(btn.dataset.screen);
+  if (target) target.scrollIntoView({behavior:"smooth", block:"center"});
 });
 
 /* ================= Tabla de posiciones =================
@@ -2707,11 +3564,13 @@ if (window.fetch){
       var byPk = {};
       (data.dates || []).forEach(function(day){
         (day.games || []).forEach(function(g){
-          /* Solo serie regular finalizada con marcador: el score
-             numérico en ambos excluye los pospuestos (también vienen
-             como «Final», pero sin marcador) e incluye los que
-             terminaron temprano. */
-          if (g.gameType !== "R") return;
+          /* Todo juego finalizado con marcador, separado por fase
+             más abajo: la regular, el Round Robin y la final no se
+             mezclan nunca. El score numérico en ambos excluye los
+             pospuestos (también vienen como «Final», pero sin
+             marcador) e incluye los que terminaron temprano. Los
+             de exhibición y pretemporada no cuentan. */
+          if (["S","E","I","A","N"].indexOf(String(g.gameType || "").toUpperCase()) >= 0) return;
           if (!g.status || g.status.abstractGameState !== "Final") return;
           var away = g.teams && g.teams.away, home = g.teams && g.teams.home;
           if (!away || !home) return;
@@ -2723,8 +3582,13 @@ if (window.fetch){
           var prev = byPk[g.gamePk];
           if (prev && prev.date > day.date) return; /* se queda la última fecha */
           byPk[g.gamePk] = {
+            pk:g.gamePk,
             date:day.date,
             when:g.gameDate || day.date,
+            gameType:g.gameType || null,
+            phase:phaseForGame(day.date, g.gameType),
+            away:awayKey, home:homeKey,
+            awayScore:away.score, homeScore:home.score,
             winner:away.score > home.score ? awayKey : homeKey,
             loser:away.score > home.score ? homeKey : awayKey
           };
@@ -2735,6 +3599,9 @@ if (window.fetch){
           return a.date < b.date ? -1 : a.date > b.date ? 1
             : a.when < b.when ? -1 : a.when > b.when ? 1 : 0;
         });
+      seasonFinals = games;
+      games = games.filter(function(g){ return g.phase === "regular"; });
+      refreshModePanel();
       if (!games.length) return;
       var tally = {};
       function credit(key, result){
@@ -2769,11 +3636,15 @@ if (window.fetch){
           " · actualizada con los juegos del " + lastDate;
       } catch (err){}
     })
-    .catch(function(){ /* se queda el respaldo incrustado */ });
+    .catch(function(){
+      seasonFinalsFailed = true;
+      refreshModePanel();
+      /* la tabla de la regular se queda con el respaldo incrustado */
+    });
 
   /* Partidos del día y calendario en vivo (hoy y próximos 7 días) */
   fetchJSON("https://statsapi.mlb.com/api/v1/schedule?sportId=17&leagueId=131" +
-      "&startDate=" + TODAY + "&endDate=" + addDaysISO(TODAY, 7))
+      "&startDate=" + TODAY + "&endDate=" + addDaysISO(TODAY, 14))
     .then(function(data){
       var days = (data.dates || []).map(function(day){
         var embedded = SCHEDULE.filter(function(d){ return d.date === day.date; })[0];
@@ -2788,6 +3659,9 @@ if (window.fetch){
               .replace("Julian Javier", "Julián Javier"),
             /* Estado real y marcador, para la insignia de la pantalla. */
             status:g.status || null,
+            gamePk:g.gamePk || null,
+            gameType:g.gameType || null,
+            gameDate:g.gameDate || null,
             awayScore:g.teams.away.score,
             homeScore:g.teams.home.score
           };
@@ -2805,8 +3679,16 @@ if (window.fetch){
         }).filter(function(g){ return !!g; });
         return { date:day.date, games:games };
       }).filter(function(day){ return day.games.length > 0; });
-      if (!days.length) return;
-      renderCalendar(days);
+      apiScheduleAnswered = true;
+      if (!days.length){
+        /* La API respondió y no hay jornada próxima: la página
+           pasa a pausa en vez de resucitar pantallas viejas. */
+        buildScreens(currentDay);
+        resetScorebug(currentDay);
+        renderPartidos(currentDay);
+        return;
+      }
+      renderCalendar(days.filter(function(d){ return d.date <= addDaysISO(TODAY, 7); }));
 
       var apiDay = null;
       for (var i = 0; i < days.length; i++){
@@ -2821,7 +3703,7 @@ if (window.fetch){
             return c.away === g.away && c.home === g.home;
           });
         });
-      if (sameMatchups){
+      if (sameMatchups && screensModeForDay(apiDay) !== "pause"){
         /* Mismos cruces que las pantallas ya abiertas: no se tocan
            los reproductores; solo se refrescan horas y estadios. */
         apiDay.games.sort(function(a, b){
@@ -3240,6 +4122,10 @@ function tickMonitorClock(){
   });
 }
 function openMonitor(){
+  /* Condición de Omar: sin partidos en vivo no se abre una vista
+     vacía ni se activa pantalla alguna. */
+  updateMonitorAvailability();
+  if (!liveScreenIndexes(screenPlayers.map(function(sp){ return sp.stateKind; })).length) return;
   monitorScrollY = window.scrollY || 0;
   document.body.classList.add("monitor-mode");
   monitorBar.hidden = false;
