@@ -76,6 +76,22 @@ header.hero{
 .hero-donate-btn:hover{background:#a30e20}
 .hero-donate-btn:focus-visible{outline:3px solid #fff;outline-offset:2px}
 
+/* Acceso a las redes de Alerta Deportes en el encabezado:
+   Facebook destacado como pastilla con nombre (es la pagina
+   nueva), Instagram y YouTube como circulos a su lado. Vive en
+   la columna derecha del encabezado, asi que no le quita sitio
+   ni alto a las tres pantallas. */
+.hero-social{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;min-width:0}
+.hero-social-label{font-family:"Barlow Condensed",sans-serif;font-size:16px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:#fff;line-height:1.1}
+.hero-social-label span{color:#ff5c6c}
+.hero-fb{display:inline-flex;align-items:center;gap:8px;background:#1877f2;color:#fff;text-decoration:none;border:2px solid #fff;border-radius:999px;padding:5px 16px 5px 6px;min-height:40px;font-weight:700;font-size:15.5px;line-height:1;box-shadow:0 4px 12px rgba(0,0,0,.3)}
+.hero-fb:hover{background:#0f65d8}
+.hero-fb .ico{width:28px;height:28px;border-radius:50%;background:#fff;color:#1877f2;display:grid;place-items:center;flex:none}
+.hero-fb .ico svg{width:18px;height:18px;fill:currentColor}
+.hero-ico{width:40px;height:40px;min-height:40px;border-radius:50%;border:2px solid rgba(255,255,255,.85);display:grid;place-items:center;flex:none;color:#fff;text-decoration:none}
+.hero-ico svg{width:19px;height:19px;fill:currentColor}
+.hero-fb:focus-visible,.hero-ico:focus-visible{outline:3px solid #fff;outline-offset:2px}
+
 /* ---------- button bar ---------- */
 nav.bar{position:sticky;top:0;z-index:20;background:var(--surface);border-bottom:1px solid var(--line);box-shadow:0 4px 16px rgba(0,0,0,.06)}
 .bar-in{max-width:1440px;margin:0 auto;padding:10px 18px;display:flex;gap:10px;flex-wrap:wrap}
@@ -342,6 +358,20 @@ body.monitor-mode .monitor-bar{display:flex;align-items:center;gap:16px;position
 .follow-btn .who{line-height:1.12;min-width:0}
 .follow-btn .who strong{display:block;font-size:16px}
 .follow-btn .who span{display:block;color:#4d5f76;font-size:13.5px;overflow-wrap:anywhere}
+
+/* Facebook primero y destacado: es la pagina nueva de Alerta
+   Deportes y la que mas necesita seguidores. Azul de Facebook
+   con borde blanco sobre el azul/rojo dominicano de la franja. */
+.follow-btn.featured{background:#1877f2;color:#fff;border:2px solid #fff;padding:8px 22px 8px 9px;min-height:58px;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.follow-btn.featured:hover{background:#0f65d8}
+.follow-btn.featured .ico{width:40px;height:40px;background:#fff;color:#1877f2}
+.follow-btn.featured .ico svg{width:24px;height:24px}
+.follow-btn.featured .who strong{font-size:18px}
+.follow-btn.featured .who span{color:#dbe7f5}
+.follow-tag{display:inline-block;background:var(--red);color:#fff;font-family:"Barlow Condensed",sans-serif;font-size:13px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;line-height:1;padding:3px 8px;border-radius:999px;margin-left:7px;vertical-align:2px}
+.social.featured{border:2px solid #1877f2;background:color-mix(in srgb,#1877f2 10%,var(--surface2))}
+.social.featured:hover{border-color:#1877f2}
+.social.featured .go{background:#1877f2;color:#fff;border-radius:999px;padding:5px 13px;font-size:14px}
 @media (max-width:680px){
   .follow-strip{padding:18px 16px}
   .follow-text h2{font-size:28px}
@@ -494,6 +524,36 @@ dialog#donateDialog::backdrop{background:rgba(0,26,61,.55)}
 .usdt-addr{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;word-break:break-all;background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:11px 12px;margin:0 0 10px;color:var(--ink)}
 .usdt-warn{color:var(--accent);font-weight:600;font-size:13.5px;margin:10px 0 0}
 
+/* aviso de bienvenida: donación y app de Android (una vez al día) */
+dialog#welcomeDialog{border:0;border-radius:18px;padding:0;width:min(480px,calc(100vw - 28px));max-height:calc(100dvh - 28px);overflow-y:auto;background:var(--surface);color:var(--ink);box-shadow:0 24px 60px rgba(0,26,61,.45)}
+dialog#welcomeDialog::backdrop{background:rgba(0,26,61,.6)}
+.welcome-head{position:relative;background:linear-gradient(120deg,var(--blue-deep) 0%,#002d62 55%,#8f0d1d 135%);color:#fff;padding:20px 22px 18px;display:flex;gap:16px;align-items:center;border-bottom:5px solid var(--red)}
+.welcome-logo{background:#fff;border-radius:16px;padding:4px;flex:none;line-height:0;box-shadow:0 8px 18px rgba(0,0,0,.28)}
+.welcome-logo img{display:block;width:72px;height:72px;object-fit:cover;border-radius:12px}
+.welcome-kicker{margin:0 0 2px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;font-size:13px;color:#ffd7db}
+.welcome-head h2{font-family:"Barlow Condensed",sans-serif;font-size:34px;line-height:1;margin:0 44px 0 0;text-transform:uppercase;letter-spacing:.5px;font-weight:800}
+.welcome-close{position:absolute;top:12px;right:12px;width:48px;height:48px;min-height:48px;border:1px solid rgba(255,255,255,.45);border-radius:50%;background:rgba(255,255,255,.14);color:#fff;font-size:26px;line-height:1;cursor:pointer}
+.welcome-close:hover{background:rgba(255,255,255,.28)}
+.welcome-body{padding:20px 22px 22px}
+.welcome-body p{margin:0 0 14px;font-size:16px}
+.welcome-app{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--surface2);margin-top:20px}
+.welcome-app h3{font-family:"Barlow Condensed",sans-serif;font-size:26px;line-height:1.05;margin:0 0 8px;text-transform:uppercase;letter-spacing:.5px}
+.welcome-app p{font-size:15.5px}
+.welcome-app .welcome-install{color:var(--muted);font-size:14px;margin:12px 0 0}
+.welcome-donate-btn{width:100%;min-height:54px;background:var(--red);color:#fff;border:0;border-radius:11px;padding:14px 16px;font-family:"Barlow Condensed",sans-serif;font-size:23px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;cursor:pointer}
+.welcome-donate-btn:hover{background:#a30e20}
+.welcome-app-btn{display:flex;align-items:center;justify-content:center;min-height:54px;text-align:center;background:var(--blue);color:#fff;text-decoration:none;border-radius:11px;padding:14px 16px;font-family:"Barlow Condensed",sans-serif;font-size:23px;font-weight:700;letter-spacing:.6px;text-transform:uppercase}
+.welcome-app-btn:hover{background:var(--blue-deep)}
+.welcome-later{width:100%;min-height:52px;margin-top:18px;background:transparent;color:var(--ink);border:2px solid var(--line);border-radius:11px;padding:12px 16px;font-size:16.5px;font-weight:700;cursor:pointer}
+.welcome-later:hover{border-color:var(--blue)}
+.welcome-note{color:var(--muted);font-size:13.5px;text-align:center;margin:14px 0 0}
+@media (max-width:480px){
+  .welcome-head{padding:16px 16px 15px;gap:13px}
+  .welcome-logo img{width:60px;height:60px}
+  .welcome-head h2{font-size:29px}
+  .welcome-body{padding:17px 16px 19px}
+}
+
 /* footer */
 footer{margin-top:30px;border-top:1px solid var(--line);padding-top:18px;color:var(--muted);font-size:14px;text-align:center}
 footer .disclaimer{background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:15px 17px;color:var(--ink)}
@@ -545,6 +605,8 @@ footer p{margin:12px 2px 0}
   .hero-donate{gap:8px;max-width:100%}
   .hero-donate p{font-size:13px}
   .hero-donate-btn{padding:5px 16px;font-size:15px}
+  .hero-social-label{font-size:15px}
+  .hero-fb{font-size:15px;padding:4px 14px 4px 5px}
   .bar-in{padding:9px 12px;gap:8px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
   .bar button{font-size:15px;letter-spacing:.2px;line-height:1.15;padding:8px 4px;min-height:48px;min-width:0}
   .bar button{grid-column:span 2}
@@ -605,6 +667,14 @@ footer p{margin:12px 2px 0}
         <p>Tu aporte nos ayuda a mejorar</p>
         <button type="button" class="hero-donate-btn" id="heroDonateBtn" aria-haspopup="dialog">Donar</button>
       </div>
+      <nav class="hero-social" aria-label="Redes de Alerta Deportes">
+        <span class="hero-social-label">Alerta <span>Deportes</span></span>
+        <a class="hero-fb" href="https://www.facebook.com/profile.php?id=61597573883415" target="_blank" rel="noopener" aria-label="Seguir a Alerta Deportes en Facebook">
+          <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M22 12a10 10 0 1 0-11.6 9.9v-7H7.9V12h2.5V9.8c0-2.5 1.5-3.9 3.8-3.9 1.1 0 2.2.2 2.2.2v2.5h-1.3c-1.2 0-1.6.8-1.6 1.6V12h2.8l-.4 2.9h-2.4v7A10 10 0 0 0 22 12z"/></svg></span>Facebook
+        </a>
+        <a class="hero-ico ico ig" href="https://www.instagram.com/alertadeportes.do/" target="_blank" rel="noopener" aria-label="Alerta Deportes en Instagram: @alertadeportes.do" title="Instagram · @alertadeportes.do"><svg viewBox="0 0 24 24"><path d="M12 2.2c3.2 0 3.6 0 4.9.1 3.3.1 4.8 1.7 4.9 4.9.1 1.3.1 1.6.1 4.8s0 3.6-.1 4.8c-.1 3.2-1.7 4.8-4.9 4.9-1.3.1-1.6.1-4.9.1s-3.6 0-4.8-.1c-3.3-.1-4.8-1.7-4.9-4.9C2.2 15.6 2.2 15.2 2.2 12s0-3.6.1-4.8C2.4 4 4 2.4 7.2 2.3 8.4 2.2 8.8 2.2 12 2.2zm0 3.6a6.2 6.2 0 1 0 0 12.4 6.2 6.2 0 0 0 0-12.4zm0 10.2a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.4-11.8a1.4 1.4 0 1 0 0 2.9 1.4 1.4 0 0 0 0-2.9z"/></svg></a>
+        <a class="hero-ico ico yt" href="https://www.youtube.com/@AlertaDeportesRD" target="_blank" rel="noopener" aria-label="Alerta Deportes en YouTube: @AlertaDeportesRD" title="YouTube · @AlertaDeportesRD"><svg viewBox="0 0 24 24"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31.3 31.3 0 0 0 0 12a31.3 31.3 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1A31.3 31.3 0 0 0 24 12a31.3 31.3 0 0 0-.5-5.8zM9.6 15.6V8.4L15.8 12l-6.2 3.6z"/></svg></a>
+      </nav>
       <div class="presence-pill" id="presencePill" hidden>
         <span class="presence-dot" aria-hidden="true"></span>
         <span id="presenceText"></span>
@@ -623,6 +693,38 @@ footer p{margin:12px 2px 0}
     <button type="button" role="tab" id="tab-boletas" aria-selected="false" aria-controls="panel-boletas" data-panel="panel-boletas">Boletas</button>
   </div>
 </nav>
+
+
+<!-- Aviso de bienvenida: invitación a donar y app de Android.
+     Sale como mucho una vez al día por visitante y nunca encima
+     de un partido en vivo; ver el guion al final de la página.
+     El logo lo toma del encabezado para no cargar la imagen dos
+     veces, y el APK se descarga como archivo aparte del repo,
+     nunca incrustado en la página. -->
+<dialog id="welcomeDialog" aria-labelledby="welcomeTitle">
+  <div class="welcome-head">
+    <button type="button" class="welcome-close" id="welcomeCloseBtn" aria-label="Cerrar este aviso">×</button>
+    <span class="welcome-logo"><img id="welcomeLogo" alt="Logo oficial de Pa' la pelota" width="72" height="72"></span>
+    <div>
+      <p class="welcome-kicker">¡Gracias por estar aquí!</p>
+      <h2 id="welcomeTitle">Ayúdanos a seguir creciendo</h2>
+    </div>
+  </div>
+  <div class="welcome-body">
+    <p>Pa' la pelota es gratis y lo hacemos con mucho cariño para la fanaticada. Tu donación nos ayuda a mejorar la página, agregar nuevas opciones y seguir creciendo.</p>
+    <button type="button" class="welcome-donate-btn" id="welcomeDonateBtn" aria-haspopup="dialog">Donar con PayPal o USDT</button>
+
+    <section class="welcome-app" aria-labelledby="welcomeAppTitle">
+      <h3 id="welcomeAppTitle">Ya tenemos app de Android</h3>
+      <p>Descarga la app y lleva los tres partidos en tu celular o tablet. También se puede instalar en Android TV Box y en proyectores Android; en TV Box y proyectores el rendimiento depende del equipo.</p>
+      <a class="welcome-app-btn" id="welcomeAppBtn" href="./Pa-la-pelota-1.2.apk" download>Descargar la app de Android</a>
+      <p class="welcome-install">Al abrir el archivo, Android te avisará que la app viene de fuera de la tienda: permite la instalación desde tu navegador para poder instalarla. Es normal en las apps que se descargan directo. Para ver los partidos en vivo recomendamos Android 8 o más reciente.</p>
+    </section>
+
+    <button type="button" class="welcome-later" id="welcomeLaterBtn">Ahora no, seguir viendo</button>
+    <p class="welcome-note">Este aviso sale una sola vez al día. ¡Gracias por apoyar a Pa' la pelota!</p>
+  </div>
+</dialog>
 
 <main class="wrap">
   <div class="screens-head">
@@ -660,16 +762,16 @@ footer p{margin:12px 2px 0}
   <section class="follow-strip" aria-label="Síguenos en Alerta Deportes">
     <div class="follow-text">
       <h2>Síguenos en <span class="accent">Alerta Deportes</span></h2>
-      <p>El deporte, al instante: LIDOM, lucha libre y NBA, todos los días.</p>
+      <p>El deporte, al instante: LIDOM, lucha libre y NBA, todos los días. Nuestra página de Facebook está empezando: síguenos y no te pierdas ningún resumen.</p>
     </div>
     <div class="follow-links">
+      <a class="follow-btn featured" href="https://www.facebook.com/profile.php?id=61597573883415" target="_blank" rel="noopener">
+        <span class="ico fb" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M22 12a10 10 0 1 0-11.6 9.9v-7H7.9V12h2.5V9.8c0-2.5 1.5-3.9 3.8-3.9 1.1 0 2.2.2 2.2.2v2.5h-1.3c-1.2 0-1.6.8-1.6 1.6V12h2.8l-.4 2.9h-2.4v7A10 10 0 0 0 22 12z"/></svg></span>
+        <span class="who"><strong>Facebook<span class="follow-tag">Página nueva</span></strong><span>Alertadeportesrd · Sé de los primeros</span></span>
+      </a>
       <a class="follow-btn" href="https://www.instagram.com/alertadeportes.do/" target="_blank" rel="noopener">
         <span class="ico ig" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2.2c3.2 0 3.6 0 4.9.1 3.3.1 4.8 1.7 4.9 4.9.1 1.3.1 1.6.1 4.8s0 3.6-.1 4.8c-.1 3.2-1.7 4.8-4.9 4.9-1.3.1-1.6.1-4.9.1s-3.6 0-4.8-.1c-3.3-.1-4.8-1.7-4.9-4.9C2.2 15.6 2.2 15.2 2.2 12s0-3.6.1-4.8C2.4 4 4 2.4 7.2 2.3 8.4 2.2 8.8 2.2 12 2.2zm0 3.6a6.2 6.2 0 1 0 0 12.4 6.2 6.2 0 0 0 0-12.4zm0 10.2a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.4-11.8a1.4 1.4 0 1 0 0 2.9 1.4 1.4 0 0 0 0-2.9z"/></svg></span>
         <span class="who"><strong>Instagram</strong><span>@alertadeportes.do</span></span>
-      </a>
-      <a class="follow-btn" href="https://www.facebook.com/profile.php?id=61597573883415" target="_blank" rel="noopener">
-        <span class="ico fb" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M22 12a10 10 0 1 0-11.6 9.9v-7H7.9V12h2.5V9.8c0-2.5 1.5-3.9 3.8-3.9 1.1 0 2.2.2 2.2.2v2.5h-1.3c-1.2 0-1.6.8-1.6 1.6V12h2.8l-.4 2.9h-2.4v7A10 10 0 0 0 22 12z"/></svg></span>
-        <span class="who"><strong>Facebook</strong><span>Alertadeportesrd</span></span>
       </a>
       <a class="follow-btn" href="https://www.youtube.com/@AlertaDeportesRD" target="_blank" rel="noopener">
         <span class="ico yt" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31.3 31.3 0 0 0 0 12a31.3 31.3 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1A31.3 31.3 0 0 0 24 12a31.3 31.3 0 0 0-.5-5.8zM9.6 15.6V8.4L15.8 12l-6.2 3.6z"/></svg></span>
@@ -776,14 +878,14 @@ footer p{margin:12px 2px 0}
       <section class="side-card" aria-label="Redes de Alerta Deportes">
         <h2>Sigue a Alerta Deportes</h2>
         <p>El deporte, al instante: LIDOM, lucha libre y NBA. Síguenos en nuestras redes:</p>
+        <a class="social featured" href="https://www.facebook.com/profile.php?id=61597573883415" target="_blank" rel="noopener">
+          <span class="ico fb" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M22 12a10 10 0 1 0-11.6 9.9v-7H7.9V12h2.5V9.8c0-2.5 1.5-3.9 3.8-3.9 1.1 0 2.2.2 2.2.2v2.5h-1.3c-1.2 0-1.6.8-1.6 1.6V12h2.8l-.4 2.9h-2.4v7A10 10 0 0 0 22 12z"/></svg></span>
+          <span><strong>Facebook</strong><span>Alertadeportesrd · Página nueva</span></span>
+          <span class="go">Seguir</span>
+        </a>
         <a class="social" href="https://www.instagram.com/alertadeportes.do/" target="_blank" rel="noopener">
           <span class="ico ig" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2.2c3.2 0 3.6 0 4.9.1 3.3.1 4.8 1.7 4.9 4.9.1 1.3.1 1.6.1 4.8s0 3.6-.1 4.8c-.1 3.2-1.7 4.8-4.9 4.9-1.3.1-1.6.1-4.9.1s-3.6 0-4.8-.1c-3.3-.1-4.8-1.7-4.9-4.9C2.2 15.6 2.2 15.2 2.2 12s0-3.6.1-4.8C2.4 4 4 2.4 7.2 2.3 8.4 2.2 8.8 2.2 12 2.2zm0 3.6a6.2 6.2 0 1 0 0 12.4 6.2 6.2 0 0 0 0-12.4zm0 10.2a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.4-11.8a1.4 1.4 0 1 0 0 2.9 1.4 1.4 0 0 0 0-2.9z"/></svg></span>
           <span><strong>Instagram</strong><span>@alertadeportes.do</span></span>
-          <span class="go">Seguir</span>
-        </a>
-        <a class="social" href="https://www.facebook.com/profile.php?id=61597573883415" target="_blank" rel="noopener">
-          <span class="ico fb" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M22 12a10 10 0 1 0-11.6 9.9v-7H7.9V12h2.5V9.8c0-2.5 1.5-3.9 3.8-3.9 1.1 0 2.2.2 2.2.2v2.5h-1.3c-1.2 0-1.6.8-1.6 1.6V12h2.8l-.4 2.9h-2.4v7A10 10 0 0 0 22 12z"/></svg></span>
-          <span><strong>Facebook</strong><span>Alertadeportesrd</span></span>
           <span class="go">Seguir</span>
         </a>
         <a class="social" href="https://www.youtube.com/@AlertaDeportesRD" target="_blank" rel="noopener">
@@ -3020,6 +3122,94 @@ document.querySelectorAll(".copy-btn").forEach(function(btn){
     }
   });
 });
+
+/* ================= Aviso de bienvenida (donación y app) =================
+   Invita a donar y anuncia la app de Android al abrir la página,
+   pero con dos cuidados que no se negocian:
+
+   1. Una sola vez al día por visitante. En localStorage queda la
+      fecha dominicana (TODAY) del día en que se mostró; se guarda
+      en el mismo momento de mostrarlo, no al cerrarlo, así que
+      cerrar, recargar o volver a entrar ese día no lo trae de
+      nuevo. Al día siguiente la fecha ya no coincide y sale otra
+      vez. Si el navegador no deja guardar nada, una marca en
+      memoria evita al menos que se repita en la misma visita.
+
+   2. Nunca encima de un partido. La primera comprobación espera
+      3 segundos para darle tiempo a la API de confirmar el estado
+      real de las pantallas (screenPlayers). Si hay un juego en
+      vivo o demorado, el aviso no sale: espera y vuelve a mirar
+      cada minuto, y solo aparece cuando ya no se está jugando.
+      Tampoco sale con la Visión Monitores abierta, con el diálogo
+      de donaciones abierto ni con la pestaña en segundo plano.
+      El día no se marca como visto hasta que de verdad se muestra.
+
+   El botón de donar abre el diálogo de donaciones de siempre
+   (PayPal y USDT); aquí no hay correos ni enlaces de pago nuevos.
+   El APK es un archivo aparte del repo, enlazado relativo, para
+   no engordar cada visita desde el celular. */
+var WELCOME_KEY = "pa-la-pelota-aviso-bienvenida";
+var welcomeDialog = document.getElementById("welcomeDialog");
+var welcomeShownThisVisit = false;
+function welcomeSeenToday(){
+  if (welcomeShownThisVisit) return true;
+  try {
+    return window.localStorage.getItem(WELCOME_KEY) === TODAY;
+  } catch (e){
+    return false;
+  }
+}
+function welcomeGameInProgress(){
+  return screenPlayers.some(function(sp){
+    return sp && (sp.stateKind === "live" || sp.stateKind === "delayed");
+  });
+}
+function showWelcomeDialog(){
+  if (welcomeSeenToday() || welcomeDialog.open) return;
+  /* El logo es el mismo del encabezado: se reutiliza su dirección
+     en vez de cargar la imagen una segunda vez. */
+  var headerLogo = document.querySelector(".logo-badge img");
+  var welcomeLogo = document.getElementById("welcomeLogo");
+  if (headerLogo && welcomeLogo && !welcomeLogo.getAttribute("src")){
+    welcomeLogo.src = headerLogo.src;
+  }
+  welcomeShownThisVisit = true;
+  try {
+    window.localStorage.setItem(WELCOME_KEY, TODAY);
+  } catch (e){ /* sin almacenamiento: manda la marca en memoria */ }
+  if (welcomeDialog.showModal) welcomeDialog.showModal();
+  else welcomeDialog.setAttribute("open", "");
+}
+function scheduleWelcomeCheck(delay){
+  setTimeout(checkWelcomeDialog, delay);
+}
+function checkWelcomeDialog(){
+  if (welcomeSeenToday()) return;
+  if (welcomeGameInProgress() || document.hidden ||
+      document.body.classList.contains("monitor-mode") ||
+      donateDialog.open){
+    scheduleWelcomeCheck(60000);
+    return;
+  }
+  showWelcomeDialog();
+}
+function closeWelcomeDialog(){
+  if (welcomeDialog.open) welcomeDialog.close();
+  else welcomeDialog.removeAttribute("open");
+}
+document.getElementById("welcomeCloseBtn").addEventListener("click", closeWelcomeDialog);
+document.getElementById("welcomeLaterBtn").addEventListener("click", closeWelcomeDialog);
+document.getElementById("welcomeDonateBtn").addEventListener("click", function(){
+  closeWelcomeDialog();
+  openDonateDialog();
+});
+/* Tocar fuera de la tarjeta también lo cierra. La tecla Escape la
+   atiende el propio <dialog>, y como el día ya quedó marcado al
+   mostrarlo, cerrarlo de cualquier forma no lo hace reaparecer. */
+welcomeDialog.addEventListener("click", function(e){
+  if (e.target === welcomeDialog) closeWelcomeDialog();
+});
+scheduleWelcomeCheck(3000);
 
 /* ================= Visión Monitores =================
    Vista flotante a pantalla completa, estilo centro de monitoreo
