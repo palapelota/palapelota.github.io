@@ -18,15 +18,21 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
+/* Un solo rojo de marca en toda la página (Omar, 2026-12-21):
+   --red es el rojo del botón Donar, y --accent apunta a él en
+   claro y en oscuro. --red-hover y --red-deep son ese mismo
+   rojo oscurecido para el hover y el fondo de los degradados.
+   Fuera de esto solo quedan colores ajenos: YouTube, Instagram,
+   los equipos y los picheos del GameCast. */
 :root{
   --bg:#eef2f8; --surface:#ffffff; --surface2:#eef3fa; --ink:#0a1f33; --muted:#4d5f76;
-  --line:#d3dcea; --blue:#002d62; --blue-deep:#001a3d; --red:#ce1126; --accent:#ce1126;
+  --line:#d3dcea; --blue:#002d62; --blue-deep:#001a3d; --red:#ce1126; --red-hover:#a30e20; --red-deep:#8f0d1d; --accent:var(--red);
   --navy:#0a1f33; --shadow:0 10px 30px rgba(0,45,98,.14); --radius:14px;
 }
 @media (prefers-color-scheme: dark){
   :root{
     --bg:#050f1f; --surface:#0b1e38; --surface2:#12294a; --ink:#eef4fb; --muted:#a9bcd4;
-    --line:#23405f; --blue:#2e6fb7; --blue-deep:#001a3d; --accent:#ff5c6c; --shadow:0 10px 30px rgba(0,0,0,.45);
+    --line:#23405f; --blue:#2e6fb7; --blue-deep:#001a3d; --shadow:0 10px 30px rgba(0,0,0,.45);
   }
 }
 *{box-sizing:border-box}
@@ -40,7 +46,7 @@ a{color:inherit}
 
 /* ---------- header ---------- */
 header.hero{
-  background:linear-gradient(120deg,var(--blue-deep) 0%,#002d62 55%,#8f0d1d 135%);
+  background:linear-gradient(120deg,var(--blue-deep) 0%,#002d62 55%,var(--red-deep) 135%);
   color:#fff;border-bottom:5px solid var(--accent);
 }
 /* Encabezado (todos los anchos): a la izquierda el logo con el título
@@ -53,7 +59,7 @@ header.hero{
 .logo-badge{background:#fff;border-radius:24px;padding:6px;flex:none;line-height:0;box-shadow:0 10px 24px rgba(0,0,0,.28)}
 .logo-badge img{display:block;width:clamp(96px,13vw,148px);height:auto;border-radius:18px}
 .brand h1{font-family:"Barlow Condensed",sans-serif;font-size:clamp(44px,7vw,76px);line-height:.92;margin:0;font-weight:800;letter-spacing:.5px;text-transform:uppercase;text-align:left}
-.brand h1 .accent{color:#ff5c6c}
+.brand h1 .accent{color:var(--red)}
 .brand p{margin:6px 0 0;font-size:clamp(15px,2vw,19px);color:#dbe7f5;max-width:470px;text-align:left}
 .live-badge{display:inline-flex;align-items:center;gap:8px;background:var(--red);color:#fff;font-weight:700;letter-spacing:1.5px;padding:7px 14px;border-radius:999px;font-size:14px;text-transform:uppercase}
 .live-badge .dot{width:9px;height:9px;border-radius:50%;background:#fff;animation:pulse 1.4s infinite}
@@ -73,7 +79,7 @@ header.hero{
 @keyframes presencePulse{0%{box-shadow:0 0 0 0 rgba(46,224,111,.55)}70%{box-shadow:0 0 0 7px rgba(46,224,111,0)}100%{box-shadow:0 0 0 0 rgba(46,224,111,0)}}
 @media (prefers-reduced-motion: reduce){.presence-dot{animation:none}}
 .hero-donate-btn{flex:none;background:var(--red);color:#fff;border:0;border-radius:999px;padding:6px 18px;min-height:38px;font-family:"Barlow Condensed",sans-serif;font-size:16px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;cursor:pointer;box-shadow:0 4px 10px rgba(0,0,0,.3)}
-.hero-donate-btn:hover{background:#a30e20}
+.hero-donate-btn:hover{background:var(--red-hover)}
 .hero-donate-btn:focus-visible{outline:3px solid #fff;outline-offset:2px}
 
 /* Acceso a las redes de Alerta Deportes en el encabezado:
@@ -83,7 +89,7 @@ header.hero{
    ni alto a las tres pantallas. */
 .hero-social{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;min-width:0}
 .hero-social-label{font-family:"Barlow Condensed",sans-serif;font-size:16px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:#fff;line-height:1.1}
-.hero-social-label span{color:#ff5c6c}
+.hero-social-label span{color:var(--red)}
 .hero-fb{display:inline-flex;align-items:center;gap:8px;background:#1877f2;color:#fff;text-decoration:none;border:2px solid #fff;border-radius:999px;padding:5px 16px 5px 6px;min-height:40px;font-weight:700;font-size:15.5px;line-height:1;box-shadow:0 4px 12px rgba(0,0,0,.3)}
 .hero-fb:hover{background:#0f65d8}
 .hero-fb .ico{width:28px;height:28px;border-radius:50%;background:#fff;color:#1877f2;display:grid;place-items:center;flex:none}
@@ -114,7 +120,7 @@ nav.bar{position:sticky;top:0;z-index:20;background:var(--surface);border-bottom
 .monitor-btn:hover{border-color:var(--accent)}
 .monitor-btn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .monitor-btn svg{width:23px;height:23px;flex:none}
-.rec-dot{width:10px;height:10px;border-radius:50%;background:#ff2b3a;flex:none;box-shadow:0 0 8px rgba(255,43,58,.85);animation:recBlink 1.2s steps(1) infinite}
+.rec-dot{width:10px;height:10px;border-radius:50%;background:var(--red);flex:none;box-shadow:0 0 8px rgba(206,17,38,.85);animation:recBlink 1.2s steps(1) infinite}
 .monitor-btn .rec-dot{animation:none}
 @keyframes recBlink{0%,55%{opacity:1}56%,100%{opacity:.15}}
 @media (prefers-reduced-motion: reduce){.rec-dot{animation:none}}
@@ -144,7 +150,7 @@ body.monitor-mode .monitor-bar{display:flex;align-items:center;gap:16px;position
 .monitor-bar-right{margin-left:auto;display:flex;align-items:center;gap:16px}
 .monitor-clock{font-variant-numeric:tabular-nums;font-size:18px;letter-spacing:2px;color:#dbe7f5;white-space:nowrap}
 .monitor-close{pointer-events:auto;flex:none;white-space:nowrap;background:var(--red);color:#fff;border:0;border-radius:999px;padding:9px 20px;min-height:44px;cursor:pointer;font-family:"Barlow Condensed",sans-serif;font-size:19px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;box-shadow:0 6px 16px rgba(0,0,0,.4)}
-.monitor-close:hover{background:#a30e20}
+.monitor-close:hover{background:var(--red-hover)}
 .monitor-close:focus-visible{outline:3px solid #fff;outline-offset:2px}
 @media (max-width:700px) and (orientation:portrait){
   body.monitor-mode .screens{padding:calc(72px + env(safe-area-inset-top,0px)) 12px 14px;gap:10px;grid-template-columns:minmax(0,min(calc(100vw - 24px),calc((100dvh - 150px)*16/27)))}
@@ -180,7 +186,7 @@ body.monitor-mode .monitor-bar{display:flex;align-items:center;gap:16px;position
 .sb-score{display:grid;grid-template-columns:minmax(70px,1fr) repeat(4,27px);align-items:center;row-gap:2px}
 .sb-score .h{color:#9fb6d0;font-size:11.5px;font-weight:700;letter-spacing:1px;text-align:center}
 .sb-score .n{font-family:"Barlow Condensed",sans-serif;font-size:19px;font-weight:700;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sb-score .n .bat{display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff5c6c;margin-right:6px;vertical-align:2px}
+.sb-score .n .bat{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--red);margin-right:6px;vertical-align:2px}
 .sb-score .n .bat.off{visibility:hidden}
 .sb-score .v{text-align:center;font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}
 .sb-score .v.runs{font-size:21px}
@@ -192,11 +198,11 @@ body.monitor-mode .monitor-bar{display:flex;align-items:center;gap:16px;position
 .home-plate{fill:#8fa9c4}
 .sb-state{display:grid;gap:3px;min-width:128px}
 .sb-inning{font-family:"Barlow Condensed",sans-serif;font-size:21px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;line-height:1;white-space:nowrap}
-.sb-inning .arr{color:#ff5c6c}
+.sb-inning .arr{color:var(--red)}
 .sb-final-badge{display:inline-block;background:var(--red);color:#fff;font-family:"Barlow Condensed",sans-serif;font-size:19px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;padding:3px 12px;border-radius:6px}
 .sb-outs{display:flex;align-items:center;gap:6px;color:#dbe7f5;font-size:14px;white-space:nowrap}
 .out-dot{width:11px;height:11px;border-radius:50%;border:2px solid #8fa9c4;flex:none}
-.out-dot.on{background:#ff5c6c;border-color:#ff5c6c}
+.out-dot.on{background:var(--red);border-color:var(--red)}
 .sb-count{color:#dbe7f5;font-size:14px;white-space:nowrap}
 .sb-count strong{color:#fff}
 /* ---------- GameCast (zona de strike y picheos) ---------- */
@@ -344,10 +350,10 @@ body.monitor-mode .monitor-bar{display:flex;align-items:center;gap:16px;position
 .screen-foot select{background:var(--surface2);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:7px 9px;max-width:min(190px,100%);min-width:0}
 
 /* ---------- franja «Síguenos en Alerta Deportes» ---------- */
-.follow-strip{margin-top:20px;background:linear-gradient(120deg,var(--blue-deep) 0%,#002d62 60%,#8f0d1d 145%);color:#fff;border-radius:var(--radius);box-shadow:var(--shadow);padding:20px 22px;display:flex;flex-wrap:wrap;align-items:center;gap:14px 28px}
+.follow-strip{margin-top:20px;background:linear-gradient(120deg,var(--blue-deep) 0%,#002d62 60%,var(--red-deep) 145%);color:#fff;border-radius:var(--radius);box-shadow:var(--shadow);padding:20px 22px;display:flex;flex-wrap:wrap;align-items:center;gap:14px 28px}
 .follow-text{flex:1 1 270px;min-width:0}
 .follow-text h2{font-family:"Barlow Condensed",sans-serif;font-size:32px;font-weight:800;line-height:1.02;margin:0;text-transform:uppercase;letter-spacing:.5px}
-.follow-text h2 .accent{color:#ff5c6c}
+.follow-text h2 .accent{color:var(--red)}
 .follow-text p{margin:5px 0 0;color:#dbe7f5;font-size:15.5px}
 .follow-links{display:flex;flex-wrap:wrap;gap:10px;margin-left:auto}
 .follow-btn{display:inline-flex;align-items:center;gap:11px;background:#fff;color:#0a1f33;text-decoration:none;border-radius:999px;padding:8px 20px 8px 9px;min-height:52px}
@@ -397,7 +403,7 @@ body.monitor-mode .monitor-bar{display:flex;align-items:center;gap:16px;position
 .game .when strong{font-size:17px}
 .game .when span{display:block;color:var(--muted);font-size:13px}
 .watch-btn{background:var(--red);color:#fff;border:0;border-radius:9px;padding:9px 16px;font-weight:700;cursor:pointer}
-.watch-btn:hover{background:#a30e20}
+.watch-btn:hover{background:var(--red-hover)}
 
 /* standings */
 table{width:100%;border-collapse:collapse;font-size:16px}
@@ -477,7 +483,7 @@ tr.zone td:first-child{box-shadow:inset 4px 0 0 var(--blue)}
 .ticket .where .vendor{font-weight:700;color:var(--ink)}
 .ticket .where .vendor-note{color:var(--accent);font-weight:700}
 .buy-btn{display:inline-flex;align-items:center;justify-content:center;background:var(--red);color:#fff;border-radius:9px;padding:10px 18px;font-weight:700;text-decoration:none;min-height:44px;white-space:nowrap}
-.buy-btn:hover{background:#a30e20}
+.buy-btn:hover{background:var(--red-hover)}
 
 /* sidebar */
 aside{display:grid;gap:20px}
@@ -498,7 +504,7 @@ aside{display:grid;gap:20px}
 
 .donate{border-top:5px solid var(--accent)}
 .donate-open-btn{width:100%;background:var(--red);color:#fff;border:0;border-radius:10px;padding:13px 16px;font-family:"Barlow Condensed",sans-serif;font-size:21px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;cursor:pointer}
-.donate-open-btn:hover{background:#a30e20}
+.donate-open-btn:hover{background:var(--red-hover)}
 .copy-btn{background:var(--blue);color:#fff;border:0;border-radius:8px;padding:8px 15px;font-weight:700;cursor:pointer}
 .copy-btn:hover{background:var(--blue-deep)}
 .copy-btn.done{background:var(--red);color:#fff}
@@ -527,10 +533,10 @@ dialog#donateDialog::backdrop{background:rgba(0,26,61,.55)}
 /* aviso de bienvenida: donación y app de Android (una vez al día) */
 dialog#welcomeDialog{border:0;border-radius:18px;padding:0;width:min(480px,calc(100vw - 28px));max-height:calc(100dvh - 28px);overflow-y:auto;background:var(--surface);color:var(--ink);box-shadow:0 24px 60px rgba(0,26,61,.45)}
 dialog#welcomeDialog::backdrop{background:rgba(0,26,61,.6)}
-.welcome-head{position:relative;background:linear-gradient(120deg,var(--blue-deep) 0%,#002d62 55%,#8f0d1d 135%);color:#fff;padding:20px 22px 18px;display:flex;gap:16px;align-items:center;border-bottom:5px solid var(--red)}
+.welcome-head{position:relative;background:linear-gradient(120deg,var(--blue-deep) 0%,#002d62 55%,var(--red-deep) 135%);color:#fff;padding:20px 22px 18px;display:flex;gap:16px;align-items:center;border-bottom:5px solid var(--red)}
 .welcome-logo{background:#fff;border-radius:16px;padding:4px;flex:none;line-height:0;box-shadow:0 8px 18px rgba(0,0,0,.28)}
 .welcome-logo img{display:block;width:72px;height:72px;object-fit:cover;border-radius:12px}
-.welcome-kicker{margin:0 0 2px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;font-size:13px;color:#ffd7db}
+.welcome-kicker{margin:0 0 2px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;font-size:13px;color:var(--red)}
 .welcome-head h2{font-family:"Barlow Condensed",sans-serif;font-size:34px;line-height:1;margin:0 44px 0 0;text-transform:uppercase;letter-spacing:.5px;font-weight:800}
 .welcome-close{position:absolute;top:12px;right:12px;width:48px;height:48px;min-height:48px;border:1px solid rgba(255,255,255,.45);border-radius:50%;background:rgba(255,255,255,.14);color:#fff;font-size:26px;line-height:1;cursor:pointer}
 .welcome-close:hover{background:rgba(255,255,255,.28)}
@@ -541,7 +547,7 @@ dialog#welcomeDialog::backdrop{background:rgba(0,26,61,.6)}
 .welcome-app p{font-size:15.5px}
 .welcome-app .welcome-install{color:var(--muted);font-size:14px;margin:12px 0 0}
 .welcome-donate-btn{width:100%;min-height:54px;background:var(--red);color:#fff;border:0;border-radius:11px;padding:14px 16px;font-family:"Barlow Condensed",sans-serif;font-size:23px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;cursor:pointer}
-.welcome-donate-btn:hover{background:#a30e20}
+.welcome-donate-btn:hover{background:var(--red-hover)}
 .welcome-app-btn{display:flex;align-items:center;justify-content:center;min-height:54px;text-align:center;background:var(--blue);color:#fff;text-decoration:none;border-radius:11px;padding:14px 16px;font-family:"Barlow Condensed",sans-serif;font-size:23px;font-weight:700;letter-spacing:.6px;text-transform:uppercase}
 .welcome-app-btn:hover{background:var(--blue-deep)}
 .welcome-later{width:100%;min-height:52px;margin-top:18px;background:transparent;color:var(--ink);border:2px solid var(--line);border-radius:11px;padding:12px 16px;font-size:16.5px;font-weight:700;cursor:pointer}
@@ -594,16 +600,16 @@ dialog#welcomeDialog::backdrop{background:rgba(0,26,61,.6)}
 .app-install-body li + li{margin-top:5px}
 .app-install-body p{margin:11px 0 0}
 .app-install-body strong{color:var(--ink)}
-.app-strip[data-platform="android"]{background:linear-gradient(120deg,var(--blue-deep) 0%,#002d62 58%,#8f0d1d 145%);border:0;border-bottom:5px solid var(--red);color:#fff}
+.app-strip[data-platform="android"]{background:linear-gradient(120deg,var(--blue-deep) 0%,#002d62 58%,var(--red-deep) 145%);border:0;border-bottom:5px solid var(--red);color:#fff}
 .app-strip[data-platform="android"] .app-icon{background:#fff;box-shadow:0 8px 18px rgba(0,0,0,.28)}
 .app-strip[data-platform="android"] .app-icon .antenna{stroke:#002d62}
 .app-strip[data-platform="android"] .app-icon .head{fill:#002d62}
-.app-strip[data-platform="android"] .app-kicker{color:#ffd7db}
+.app-strip[data-platform="android"] .app-kicker{color:var(--red)}
 .app-strip[data-platform="android"] .app-copy p{color:#dbe7f5}
 .app-strip[data-platform="android"] .app-copy-android{display:block}
 .app-strip[data-platform="android"] .app-copy-other{display:none}
 .app-strip[data-platform="android"] .app-copy-link-btn{display:none}
-.app-strip[data-platform="android"] .app-download-btn{background:#fff;color:#8f0d1d;border-color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.32)}
+.app-strip[data-platform="android"] .app-download-btn{background:#fff;color:var(--red);border-color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.32)}
 .app-strip[data-platform="android"] .app-download-btn:hover{background:#dbe7f5;border-color:#dbe7f5}
 .app-strip[data-platform="android"] .app-install{border-top-color:rgba(255,255,255,.25)}
 .app-strip[data-platform="android"] .app-install summary::after{color:#fff}
