@@ -1436,7 +1436,7 @@ var STANDINGS = [
 /* ELIMINADOS:INICIO — lo activa el LIDOM Diario con
    hidden_files/eliminados/activar_tarjeta.py, solo con la eliminación
    confirmada por los finales. null = tarjeta oculta. */
-var ELIMINATED_CARD = null;
+var ELIMINATED_CARD = { image:"./eliminados-regular-2026.webp", teams:["toros","gigantes"], alt:'Hasta la próxima. Las mascotas de Toros y Gigantes salen llorando del estadio de noche, cada una con su maleta. Gracias por esta temporada.' };
 /* ELIMINADOS:FIN */
 function eliminatedCardHTML(){
   if (!ELIMINATED_CARD || !ELIMINATED_CARD.image) return "";
@@ -1456,26 +1456,24 @@ function refreshEliminatedCard(mode){
 }
 
 var NEWS = {
-  date:"2026-12-21",
+  date:"2026-12-22",
   items:[
-    { tag:"Previa", team:"licey", title:"¡Vladimir Guerrero Jr. debuta este lunes de azul en el Quisqueya!",
-      text:"El Licey confirmó su debut para este lunes 21 a las 7:15 p. m. ante las Estrellas. Vladi Jr. llegó a los Tigres el 17 de noviembre, desde los Toros, y los tres partidos de la jornada arrancan a la misma hora." },
-    { tag:"Resultados", team:"licey", title:"Licey 14-6 Estrellas y clasificó al Round Robin",
-      text:"Los Tigres sellaron su pase el domingo en San Pedro con 15 hits, grand slam de Triston Casas, que remolcó cuatro, y tres hits de Gurriel Jr." },
-    { tag:"Resultados", team:"aguilas", title:"Águilas 9-3 Escogido: a una victoria del último boleto",
-      text:"Devin Smeltzer tiró seis entradas de dos carreras en el Quisqueya y las Águilas llegaron a .500 por primera vez. Hoy clasifican si le ganan al Escogido en Santiago o si los Gigantes pierden." },
-    { tag:"Resultados", team:"gigantes", title:"Gigantes 7-1 Toros y sigue vivo en la pelea",
-      text:"Jonrón de tres carreras de Deyvison De Los Santos en San Francisco. Los Gigantes necesitan ganar sus dos juegos y que las Águilas pierdan los dos para empatar en el cuarto lugar." },
-    { tag:"Tabla", team:"estrellas", title:"Las Estrellas aseguraron el primer lugar de la serie regular",
-      text:"Con 29-19, nadie les quita el primer puesto. Escogido y Licey también están clasificados, los Toros quedaron eliminados y el último boleto se lo juegan Águilas y Gigantes: solo un cibaeño va al Round Robin." },
-    { tag:"Recta final", title:"La serie regular cierra este martes 22",
-      text:"Quedan dos fechas de la regular, del 23 al 26 hay pausa por Navidad y el domingo 27 arranca el Round Robin con dos partidos por día. Aquí los ves todos en el mismo lugar." }
+    { tag:"Resultados", team:"aguilas", title:"Escogido 8-5 Águilas… ¡y las Águilas clasificaron perdiendo!",
+      text:"Las Águilas perdieron en Santiago, pero amarraron el último boleto al Round Robin porque los Gigantes cayeron en La Romana. Franchy Cordero pegó jonrón y remolcó cuatro por el Escogido; Leody Taveras se fue de 4-3 con jonrón por las Águilas." },
+    { tag:"Resultados", team:"toros", title:"Toros 12-2 Gigantes: los Gigantes quedaron eliminados",
+      text:"Los Toros, ya eliminados, sentenciaron a los Gigantes con ocho carreras en el quinto. Ismael Alcántara se fue de 3-3 con dos dobles y tres remolcadas, y Justin Courtney tiró cinco entradas en blanco." },
+    { tag:"Resultados", team:"licey", title:"Licey 8-2 Estrellas en el debut de Vladimir Guerrero Jr.",
+      text:"Rally de siete carreras en el quinto, con doble de tres de Ronny Mauricio, en el debut de Vladimir Guerrero Jr. de azul: dos boletos y una anotada. Abner Uribe también se estrenó con los Tigres." },
+    { tag:"Tabla", team:"estrellas", title:"Ya están los cuatro del Round Robin",
+      text:"Estrellas 29-20, Escogido 27-22, Licey 26-23 y Águilas 24-25 son los cuatro clasificados. Gigantes 22-27 y Toros 19-30 quedaron fuera. Este martes 22 el Escogido y el Licey se enfrentan por el segundo puesto." },
+    { tag:"Movimientos", team:"aguilas", title:"Las Águilas buscarán a Maikel García para el Round Robin",
+      text:"El gerente general Gian Guzmán dijo en Abriendo Sports que, ya clasificados, tocarán de nuevo la puerta de Maikel García para el Round Robin. No hay acuerdo: depende del jugador, según reportó Meridiano este lunes 21." },
+    { tag:"Recta final", title:"Este martes 22 cierra la serie regular",
+      text:"Este martes 22 cierra la serie regular con los tres juegos a las 7:15 p. m. Del 23 al 26 hay pausa por Navidad y el domingo 27 arranca el Round Robin con dos partidos por día. Aquí los ves todos en el mismo lugar." }
   ],
   links:[
-    { label:"Resumen en video", source:"YouTube", url:"https://youtube.com/shorts/2ki3Ht8DSOQ" },
-    { label:"Video de tablas", source:"YouTube", url:"https://youtube.com/shorts/40xAhMbLjRQ" },
-    { label:"Resumen en Facebook", source:"Facebook", url:"https://www.facebook.com/reel/2167130560832313/" },
-    { label:"Tablas en Facebook", source:"Facebook", url:"https://www.facebook.com/reel/1170930062522522/" }
+    { label:"Resumen en Facebook", source:"Facebook", url:"https://www.facebook.com/reel/1656235338981742/" },
+    { label:"Tablas en Facebook", source:"Facebook", url:"https://www.facebook.com/reel/2417653822400247/" }
   ]
 };
 
