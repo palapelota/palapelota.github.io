@@ -1158,7 +1158,7 @@ body.monitor-mode .eliminated-card{display:none}
 
       <section class="panel" id="panel-tabla" role="tabpanel" aria-labelledby="tab-tabla" hidden>
         <h2>Tabla de posiciones</h2>
-        <p class="sub" id="standingsUpdated">Serie regular 2026-27 · actualizada con los juegos del 20 de diciembre de 2026</p>
+        <p class="sub" id="standingsUpdated">Serie regular 2026-27 · actualizada con los juegos del 21 de diciembre de 2026</p>
         <table>
           <thead>
             <tr><th scope="col">Equipo</th><th scope="col">G</th><th scope="col">P</th><th scope="col">PCT</th><th scope="col">DIF</th><th scope="col">Racha</th></tr>
@@ -1407,24 +1407,29 @@ var SCHEDULE = [
     { away:"gigantes", home:"toros", time:"7:15 p. m.", stadium:"Estadio Francisco Micheli", videoId:"RkD9wtnosPU" },
     { away:"escogido", home:"aguilas", time:"7:15 p. m.", stadium:"Estadio Cibao", videoId:"UHnzZIs5Xdk" },
     { away:"estrellas", home:"licey", time:"7:15 p. m.", stadium:"Estadio Quisqueya Juan Marichal", videoId:"MThpm6zxFXk" }
+  ]},
+  { date:"2026-12-22", games:[
+    { away:"estrellas", home:"gigantes", time:"5:00 p. m.", stadium:"Estadio Julián Javier", videoId:"B0vl6ff7DoY" },
+    { away:"aguilas", home:"toros", time:"7:15 p. m.", stadium:"Estadio Francisco Micheli", videoId:"YgFRGxUIY94" },
+    { away:"escogido", home:"licey", time:"7:15 p. m.", stadium:"Estadio Quisqueya Juan Marichal", videoId:"pmbbFNmVMtI" }
   ]}
 ];
 
-/* Tabla de posiciones de respaldo, tras la jornada del domingo 20
-   de diciembre de 2026 (Gigantes 7-1 Toros, Águilas 9-3 Escogido
-   y Licey 14-6 Estrellas, los tres finales). Al cargar, la página la
+/* Tabla de posiciones de respaldo, tras la jornada del lunes 21
+   de diciembre de 2026 (Toros 12-2 Gigantes, Licey 8-2 Estrellas
+   y Escogido 8-5 Águilas, los tres finales). Al cargar, la página la
    recalcula en vivo desde los resultados finales de la API de MLB
    (liga 131; ver «Tabla de posiciones en vivo» más abajo) y la
    reemplaza; estos datos solo se quedan si la petición falla.
    Igual con el calendario de arriba: se refresca desde la API y lo
    incrustado es el respaldo. */
 var STANDINGS = [
-  { team:"estrellas", w:29, l:19, streak:"L3" },
-  { team:"escogido",  w:26, l:22, streak:"L1" },
-  { team:"licey",     w:25, l:23, streak:"W1" },
-  { team:"aguilas",   w:24, l:24, streak:"W3" },
-  { team:"gigantes",  w:22, l:26, streak:"W1" },
-  { team:"toros",     w:18, l:30, streak:"L1" }
+  { team:"estrellas", w:29, l:20, streak:"L4" },
+  { team:"escogido",  w:27, l:22, streak:"W1" },
+  { team:"licey",     w:26, l:23, streak:"W2" },
+  { team:"aguilas",   w:24, l:25, streak:"L1" },
+  { team:"gigantes",  w:22, l:27, streak:"L1" },
+  { team:"toros",     w:19, l:30, streak:"W1" }
 ];
 
 /* Noticias del día: se actualizan cada mañana junto con el calendario
