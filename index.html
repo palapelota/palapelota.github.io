@@ -1997,11 +1997,9 @@ function renderPause(){
   table += '</div>';
   var draftLive = "";
   if (TODAY === "2026-12-23"){
-    draftLive = '<div class="pause-card" style="margin-bottom:16px"><h3>Draft de Reingreso en vivo</h3>' +
-      '<p class="sub">Pre-show 3:30 p. m. · Draft 4:00 p. m. · Post-show 4:30 p. m. · VTV Canal 32</p>' +
-      '<div id="draftScreen" style="position:relative;padding-top:56.25%;border-radius:12px;overflow:hidden;background:#000">' +
-      '<iframe src="https://www.youtube.com/embed/x9hhANOgEB4?autoplay=1&mute=1" title="Draft de Reingreso en vivo" ' +
-      'style="position:absolute;inset:0;width:100%;height:100%;border:0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div></div>';
+    draftLive = '<div class="pause-card" style="margin-bottom:16px"><h3>Selecciones del Draft de Reingreso</h3>' +
+      '<p class="sub">Los 24 refuerzos de los cuatro clasificados · Round Robin desde el domingo 27</p>' +
+      '<img src="tabla-draft.webp" alt="Tabla de selecciones del Draft de Reingreso" style="width:100%;height:auto;border-radius:12px;display:block"></div>';
   }
   screensEl.innerHTML = draftLive + '<div class="pause-wrap">' + hero + table + '</div>';
   startPauseCountdown();
@@ -3490,9 +3488,32 @@ var liveResults = null;
 var MOVIMIENTOS = {
   date:"2026-12-23",
   draft:{
-    title:"Draft de Reingreso · hoy miércoles 23 de diciembre, 4:00 p. m.",
-    text:"Los cuatro clasificados escogen 24 peloteros de Gigantes y Toros: 6 rondas, hasta 6 refuerzos por equipo, mínimo 3 nativos y máximo 3 importados. Orden de la primera ronda: Estrellas, Licey, Escogido y Águilas. Las selecciones se publican aquí al terminar el sorteo.",
-    picks:[]
+    title:"Draft de Reingreso · selecciones del miércoles 23 de diciembre",
+    text:"Los cuatro clasificados escogieron 24 peloteros de Gigantes y Toros en 6 rondas. Ronny Simón fue la primera selección, para las Estrellas.",
+    picks:[{player:"Ronny Simón",pos:"IF",to:"estrellas",from:"toros",round:1},
+      {player:"Deyvison De los Santos",pos:"1B",to:"estrellas",from:"gigantes",round:2},
+      {player:"Misael Tamarez",pos:"P",to:"estrellas",from:"gigantes",round:3},
+      {player:"Julio E. Rodríguez",pos:"P",to:"estrellas",from:"toros",round:4},
+      {player:"Deyni Olivero",pos:"P",to:"estrellas",from:"toros",round:5},
+      {player:"Bryan Rodríguez",pos:"P",to:"estrellas",from:"gigantes",round:6},
+      {player:"Noelvi Marte",pos:"3B/OF",to:"licey",from:"gigantes",round:1},
+      {player:"Phillips Valdez",pos:"P",to:"licey",from:"toros",round:2},
+      {player:"Anderson Pilar",pos:"P",to:"licey",from:"gigantes",round:3},
+      {player:"Ángel Felipe",pos:"P",to:"licey",from:"toros",round:4},
+      {player:"Wilmer Difó",pos:"IF",to:"licey",from:"toros",round:5},
+      {player:"José López",pos:"P",to:"licey",from:"gigantes",round:6},
+      {player:"Roansy Contreras",pos:"P",to:"escogido",from:"toros",round:1},
+      {player:"Chris Vallimont",pos:"P",to:"escogido",from:"gigantes",round:2},
+      {player:"Gilberto Celestino",pos:"OF",to:"escogido",from:"toros",round:3},
+      {player:"Kelvin Cáceres",pos:"P",to:"escogido",from:"gigantes",round:4},
+      {player:"Reymin Guduan",pos:"P",to:"escogido",from:"gigantes",round:5},
+      {player:"Joel César",pos:"P",to:"escogido",from:"toros",round:6},
+      {player:"Wily Peralta",pos:"P",to:"aguilas",from:"gigantes",round:1},
+      {player:"Yovanny Cruz",pos:"P",to:"aguilas",from:"toros",round:2},
+      {player:"Yaramil Hiraldo",pos:"P",to:"aguilas",from:"toros",round:3},
+      {player:"Cristopher Molina",pos:"P",to:"aguilas",from:"gigantes",round:4},
+      {player:"Pablo Reyes",pos:"IF/OF",to:"aguilas",from:"gigantes",round:5},
+      {player:"Emailin Montilla",pos:"OF",to:"aguilas",from:"toros",round:6}]
   },
   available:[
     { team:"toros", title:"Disponibles de Toros (38)",
@@ -3519,7 +3540,7 @@ function renderDraft(){
   if (d.picks && d.picks.length){
     html += d.picks.map(function(pk){
       return '<div class="move-row">' + badge(pk.to) +
-        '<span class="who">' + escHTML(pk.player) + '</span>' +
+        '<span class="who">' + escHTML(pk.player) + (pk.pos ? ' · ' + escHTML(pk.pos) : '') + '</span>' +
         '<span class="from">a ' + TEAMS[pk.to].name + ' · desde ' + TEAMS[pk.from].name + '</span>' +
         '<span class="when">Ronda ' + pk.round + '</span></div>';
     }).join("");
