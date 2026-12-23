@@ -1963,17 +1963,12 @@ function renderPause(){
       ? "Tabla calculada desde los resultados finales oficiales."
       : seasonFinalsFailed ? "Última tabla guardada en la página."
       : "Cargando la tabla oficial…") + '</p>' +
-    (complete ? '<div class="pause-qualified">' + rows.slice(0, 4).map(function(r, i){
-        return '<div>' + badge(r.team) + '<span>' + TEAMS[r.team].short +
-          ' <small>' + r.w + '-' + r.l + '</small></span></div>';
-      }).join("") + '</div><p class="sub">Los cuatro clasificados al Round Robin.</p>' : '') +
-    eliminatedCardHTML() +
     '<div class="news-standings">' + rows.map(function(r, i){
       return '<div class="news-standing"><span class="pos">' +
         (r.pos || i+1) + '</span>' + badge(r.team) + '<span>' +
         TEAMS[r.team].short + (r.tied ? ' · empate' : '') +
         '</span><strong>' + r.w + '-' + r.l + '</strong></div>';
-    }).join("") + '</div>';
+    }).join("") + '</div>' + eliminatedCardHTML();
   if (next){
     table += '<h4>Los cruces que vienen</h4>' + next.games.map(function(g){
       return '<div class="pause-cross"><div class="badges">' + badge(g.away) +
