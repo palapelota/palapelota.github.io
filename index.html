@@ -467,6 +467,12 @@ tr.zone td:first-child{box-shadow:inset 4px 0 0 var(--blue)}
 .news-standing .badge{width:30px;height:30px;font-size:12px}
 .news-standing .pos{margin-right:0}
 .news-standing strong{margin-left:auto;font-variant-numeric:tabular-nums;white-space:nowrap}
+.move-row{display:flex;gap:10px;align-items:center;padding:9px 2px;border-top:1px solid var(--line);flex-wrap:wrap}
+.move-row .badge{width:30px;height:30px;font-size:12px}
+.move-row .who{font-weight:700}
+.move-row .from{color:var(--muted);font-size:14.5px}
+.move-row .when{margin-left:auto;color:var(--muted);font-size:14px;white-space:nowrap}
+.move-note{color:var(--muted);font-size:15.5px}
 .news-links{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:8px}
 .news-link{display:flex;gap:12px;align-items:center;text-decoration:none;border:1px solid var(--line);background:var(--surface2);border-radius:11px;padding:13px;min-width:0}
 .news-link:hover{border-color:var(--accent)}
@@ -971,6 +977,7 @@ body.monitor-mode .eliminated-card{display:none}
     <button type="button" role="tab" id="tab-estadisticas" aria-selected="false" aria-controls="panel-estadisticas" data-panel="panel-estadisticas">Estadísticas</button>
     <button type="button" role="tab" id="tab-calendario" aria-selected="false" aria-controls="panel-calendario" data-panel="panel-calendario">Calendario</button>
     <button type="button" role="tab" id="tab-noticias" aria-selected="false" aria-controls="panel-noticias" data-panel="panel-noticias">Noticias</button>
+    <button type="button" role="tab" id="tab-draft" aria-selected="false" aria-controls="panel-draft" data-panel="panel-draft">Draft y traspasos</button>
     <button type="button" role="tab" id="tab-boletas" aria-selected="false" aria-controls="panel-boletas" data-panel="panel-boletas">Boletas</button>
   </div>
 </nav>
@@ -1184,6 +1191,12 @@ body.monitor-mode .eliminated-card{display:none}
         <h2>Noticias de la liga</h2>
         <p class="sub" id="noticiasDate"></p>
         <div id="noticiasList"></div>
+      </section>
+
+      <section class="panel" id="panel-draft" role="tabpanel" aria-labelledby="tab-draft" hidden>
+        <h2>Draft y traspasos</h2>
+        <p class="sub" id="draftDate"></p>
+        <div id="draftList"></div>
       </section>
 
       <section class="panel" id="panel-boletas" role="tabpanel" aria-labelledby="tab-boletas" hidden>
@@ -3462,6 +3475,62 @@ var FB_ICON_PATH = "M22 12a10 10 0 1 0-11.6 9.9v-7H7.9V12h2.5V9.8c0-2.5 1.5-3.9 
 /* Resultados finales traídos en vivo de la API de MLB; reemplazan a
    los incrustados cuando son de una jornada más reciente. */
 var liveResults = null;
+
+/* MOVIMIENTOS:INICIO — Draft de Reingreso, traspasos, refuerzos e
+   integraciones. Lo actualiza el LIDOM Diario de las 6:00 a. m.
+   junto con las noticias; selecciones solo confirmadas. */
+var MOVIMIENTOS = {
+  date:"2026-12-23",
+  draft:{
+    title:"Draft de Reingreso · hoy miércoles 23 de diciembre, 4:00 p. m.",
+    text:"Los cuatro clasificados escogen 24 peloteros de Gigantes y Toros: 6 rondas, hasta 6 refuerzos por equipo, mínimo 3 nativos y máximo 3 importados. Orden de la primera ronda: Estrellas, Licey, Escogido y Águilas. Las selecciones se publican aquí al terminar el sorteo.",
+    picks:[]
+  },
+  available:[
+    { team:"toros", title:"Disponibles de Toros (38)",
+      text:"Ronny Simón, Gilberto Celestino, Zoilo Almonte, Wilmer Difó, Félix Reyes, Eguy Rosario, Enmanuel Valdez, Pedro Severino, Roansy Contreras, Phillips Valdez, Domingo Acevedo y más." },
+    { team:"gigantes", title:"Disponibles de Gigantes (36)",
+      text:"Noelvi Marte, Deyvison de los Santos, Arístides Aquino, Carlos Peguero, Pablo Reyes, Jair Camargo, Wily Peralta, Ronel Blanco, Dinelson Lamet, Hansel Robles y más." }
+  ],
+  moves:[
+    { team:"escogido", who:"Zach Plesac", what:"contratación", when:"15 de diciembre" },
+    { team:"aguilas", who:"Sonny Fauci", what:"contratación", when:"15 de diciembre" },
+    { team:"aguilas", who:"Cavan Biggio", what:"contratación", when:"11 de diciembre" },
+    { team:"estrellas", who:"Néstor Cortés", what:"regreso / contratación", when:"10 de diciembre" },
+    { team:"licey", who:"Korey Lee", what:"contratación", when:"9 de diciembre" },
+    { team:"licey", who:"Lourdes Gurriel Jr.", what:"contratación", when:"6 de diciembre" }
+  ]
+};
+/* MOVIMIENTOS:FIN */
+function renderDraft(){
+  var d = MOVIMIENTOS.draft;
+  document.getElementById("draftDate").textContent =
+    "Quién entra, quién sale y a qué equipo va cada jugador · " + prettyDate(MOVIMIENTOS.date);
+  var html = '<h3 class="news-section-title" style="border-top:0;padding-top:0;margin-top:0">' + escHTML(d.title) + '</h3>' +
+    '<p class="move-note">' + escHTML(d.text) + '</p>';
+  if (d.picks && d.picks.length){
+    html += d.picks.map(function(pk){
+      return '<div class="move-row">' + badge(pk.to) +
+        '<span class="who">' + escHTML(pk.player) + '</span>' +
+        '<span class="from">a ' + TEAMS[pk.to].name + ' · desde ' + TEAMS[pk.from].name + '</span>' +
+        '<span class="when">Ronda ' + pk.round + '</span></div>';
+    }).join("");
+  } else {
+    html += '<p class="move-note"><strong>Selecciones:</strong> todavía ninguna, el sorteo es hoy a las 4:00 p. m.</p>';
+  }
+  html += '<h3 class="news-section-title">Los disponibles</h3>' + MOVIMIENTOS.available.map(function(a){
+    return '<article class="news-item"><span class="news-badge-slot">' + badge(a.team) + '</span>' +
+      '<div><h3>' + escHTML(a.title) + '</h3><p>' + escHTML(a.text) + '</p></div></article>';
+  }).join("");
+  html += '<h3 class="news-section-title">Traspasos y refuerzos recientes</h3>' + MOVIMIENTOS.moves.map(function(m){
+    return '<div class="move-row">' + badge(m.team) +
+      '<span class="who">' + escHTML(m.who) + '</span>' +
+      '<span class="from">' + escHTML(m.what) + ' · ' + TEAMS[m.team].name + '</span>' +
+      '<span class="when">' + escHTML(m.when) + '</span></div>';
+  }).join("");
+  document.getElementById("draftList").innerHTML = html;
+}
+renderDraft();
 function renderNoticias(){
   var fresh = NEWS.date === TODAY;
   var embeddedResults = NEWS.items.filter(function(n){ return n.tag === "Resultados"; });
