@@ -3493,12 +3493,12 @@ var MOVIMIENTOS = {
       text:"Noelvi Marte, Deyvison de los Santos, Arístides Aquino, Carlos Peguero, Pablo Reyes, Jair Camargo, Wily Peralta, Ronel Blanco, Dinelson Lamet, Hansel Robles y más." }
   ],
   moves:[
-    { team:"escogido", who:"Zach Plesac", what:"contratación", when:"15 de diciembre" },
-    { team:"aguilas", who:"Sonny Fauci", what:"contratación", when:"15 de diciembre" },
-    { team:"aguilas", who:"Cavan Biggio", what:"contratación", when:"11 de diciembre" },
-    { team:"estrellas", who:"Néstor Cortés", what:"regreso / contratación", when:"10 de diciembre" },
-    { team:"licey", who:"Korey Lee", what:"contratación", when:"9 de diciembre" },
-    { team:"licey", who:"Lourdes Gurriel Jr.", what:"contratación", when:"6 de diciembre" }
+    { team:"escogido", who:"Zach Plesac", what:"Contratación", when:"15 de diciembre" },
+    { team:"aguilas", who:"Sonny Fauci", what:"Contratación", when:"15 de diciembre" },
+    { team:"aguilas", who:"Cavan Biggio", what:"Contratación", when:"11 de diciembre" },
+    { team:"estrellas", who:"Néstor Cortés", what:"Regreso / Contratación", when:"10 de diciembre" },
+    { team:"licey", who:"Korey Lee", what:"Contratación", when:"9 de diciembre" },
+    { team:"licey", who:"Lourdes Gurriel Jr.", what:"Contratación", when:"6 de diciembre" }
   ]
 };
 /* MOVIMIENTOS:FIN */
@@ -3525,7 +3525,7 @@ function renderDraft(){
   html += '<h3 class="news-section-title">Traspasos y refuerzos recientes</h3>' + MOVIMIENTOS.moves.map(function(m){
     return '<div class="move-row">' + badge(m.team) +
       '<span class="who">' + escHTML(m.who) + '</span>' +
-      '<span class="from">' + escHTML(m.what) + ' · ' + TEAMS[m.team].name + '</span>' +
+      '<span class="from">' + escHTML(m.what.charAt(0).toUpperCase() + m.what.slice(1)) + ' · ' + TEAMS[m.team].name + '</span>' +
       '<span class="when">' + escHTML(m.when) + '</span></div>';
   }).join("");
   document.getElementById("draftList").innerHTML = html;
