@@ -66,6 +66,8 @@ header.hero{
 .brand p{margin:6px 0 0;font-size:clamp(15px,2vw,19px);color:#dbe7f5;max-width:470px;text-align:left}
 .live-badge{display:inline-flex;align-items:center;gap:8px;background:var(--red);color:#fff;font-weight:700;letter-spacing:1.5px;padding:7px 14px;border-radius:999px;font-size:14px;text-transform:uppercase}
 .live-badge .dot{width:9px;height:9px;border-radius:50%;background:#fff;animation:pulse 1.4s infinite}
+.live-badge[data-state="off"]{background:#002d62}
+.live-badge[data-state="off"] .dot{animation:none;opacity:.55}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
 @media (prefers-reduced-motion: reduce){.live-badge .dot{animation:none}html{scroll-behavior:auto}}
 .hero-live .date{margin-top:10px;color:#dbe7f5;font-size:15px}
@@ -939,7 +941,7 @@ body.monitor-mode .eliminated-card{display:none}
 <header class="hero">
   <div class="hero-in">
     <div class="hero-live">
-      <span class="live-badge"><span class="dot" aria-hidden="true"></span> LIDOM en vivo</span>
+      <span class="live-badge" id="liveBadge" data-state="off"><span class="dot" aria-hidden="true"></span> <span id="liveBadgeText">LIDOM</span></span>
       <div class="date" id="todayLabel"></div>
     </div>
     <div class="brand">
@@ -1956,10 +1958,30 @@ function pauseNewsHTML(){
 function renderPause(){
   var next = currentDay.date > TODAY ? currentDay : null;
   var complete = regularIsComplete();
-  var regularFinals = seasonFinals ? finalsForPhase("regular") : null;
-  var rows = regularFinals && regularFinals.length
-    ? tallyFinals(regularFinals, Object.keys(TEAMS))
-    : (typeof standingsData !== "undefined" && standingsData ? standingsData : STANDINGS).slice();
+  /* La tabla de la pausa es la de la fase en curso: si la próxima
+     jornada ya es del Round Robin (o de la final), se muestra esa
+     tabla calculada de sus finales, no la de la regular cerrada.
+     Solo antes de que arranque la postemporada manda la regular. */
+  var pausePhase = next ? phaseForDay(next) : "regular";
+  if (pausePhase === "regular" && seasonFinals &&
+      finalsForPhase("roundrobin").length) pausePhase = "roundrobin";
+  var phaseFinals = seasonFinals ? finalsForPhase(pausePhase) : null;
+  var rows;
+  if (pausePhase === "regular"){
+    rows = phaseFinals && phaseFinals.length
+      ? tallyFinals(phaseFinals, Object.keys(TEAMS))
+      : (typeof standingsData !== "undefined" && standingsData ? standingsData : STANDINGS).slice();
+  } else {
+    rows = phaseFinals
+      ? tallyFinals(phaseFinals, teamsForPhase(pausePhase, phaseFinals))
+      : [];
+  }
+  var lastFinal = phaseFinals && phaseFinals.length
+    ? phaseFinals.slice().sort(function(a, b){
+        return a.date < b.date ? -1 : a.date > b.date ? 1 : 0;
+      })[phaseFinals.length - 1] : null;
+  var lastFinalLabel = lastFinal
+    ? prettyDate(lastFinal.date).replace(/^[^,]+, /, "") : "";
   var hero;
   if (next){
     var first = next.games.slice().sort(function(a, b){
@@ -1968,7 +1990,11 @@ function renderPause(){
     hero = '<div class="pause-hero"><p class="lp-kicker">Vuelve la pelota</p>' +
       '<h3>' + escHTML(prettyDate(next.date).replace(/ de \d{4}$/, "")) + '</h3>' +
       '<p>' + (phaseForDay(next) === "roundrobin"
-        ? "Arranca el Round Robin con " + next.games.length +
+        ? ((seasonFinals && finalsForPhase("roundrobin").length) ||
+            (KNOWN_PHASES[seasonStartYear(TODAY)] &&
+             TODAY >= KNOWN_PHASES[seasonStartYear(TODAY)].roundRobinStart)
+            ? "Se reanuda el Round Robin con " : "Arranca el Round Robin con ") +
+          next.games.length +
           (next.games.length === 1 ? " partido" : " partidos") +
           ". Aquí los ves todos en el mismo lugar, con su marcador y su GameCast."
         : "La próxima jornada trae " + next.games.length +
@@ -1985,12 +2011,22 @@ function renderPause(){
       '<h3>Sin jornada próxima</h3>' +
       '<p>La liga no tiene partidos en los próximos días según su calendario oficial. En cuanto publique la próxima jornada, esta página la muestra sola.</p></div>';
   }
-  var table = '<div class="pause-card"><h3>' +
-    (complete ? "Así cerró la regular" : "Así va la regular") + '</h3>' +
-    '<p class="sub">' + (seasonFinals
+  var tableTitle = pausePhase === "roundrobin" ? "Así va el Round Robin"
+    : pausePhase === "final" ? "Así va la final"
+    : complete ? "Así cerró la regular" : "Así va la regular";
+  var tableSub = !seasonFinals
+    ? seasonFinalsFailed
+      ? (pausePhase === "regular" ? "Última tabla guardada en la página."
+         : "La tabla no está disponible por ahora.")
+      : "Cargando la tabla oficial…"
+    : pausePhase === "regular"
       ? "Tabla calculada desde los resultados finales oficiales."
-      : seasonFinalsFailed ? "Última tabla guardada en la página."
-      : "Cargando la tabla oficial…") + '</p>' +
+      : "Tabla calculada juego a juego desde los finales oficiales" +
+        (lastFinalLabel
+          ? ", actualizada con los juegos del " + lastFinalLabel + "."
+          : ".");
+  var table = '<div class="pause-card"><h3>' + tableTitle + '</h3>' +
+    '<p class="sub">' + tableSub + '</p>' +
     '<div class="news-standings">' + rows.map(function(r, i){
       return '<div class="news-standing"><span class="pos">' +
         (r.pos || i+1) + '</span>' + badge(r.team) + '<span>' +
@@ -2044,8 +2080,26 @@ function refreshModePanel(){
   else renderLivePanel();
 }
 
+/* Insignia del encabezado: «en vivo» solo cuando hay un juego en
+   curso (el demorado cuenta). En pausa o antes del primer
+   lanzamiento dice la verdad del día, y vuelve sola a «en vivo»
+   cuando el estado real de una pantalla pasa a live/delayed. */
+function updateLiveBadge(){
+  var badgeEl = document.getElementById("liveBadge");
+  var textEl = document.getElementById("liveBadgeText");
+  if (!badgeEl || !textEl) return;
+  var kinds = screenPlayers.map(function(sp){ return sp ? sp.stateKind : "pre"; });
+  var live = liveScreenIndexes(kinds).length;
+  var gamesToday = currentDay && currentDay.date === TODAY &&
+    (currentDay.games || []).length > 0;
+  badgeEl.dataset.state = live ? "live" : "off";
+  textEl.textContent = live ? "LIDOM en vivo"
+    : gamesToday ? "LIDOM hoy" : "Hoy no hay juegos";
+}
+
 /* ---------- Visión Monitores: solo en vivo ---------- */
 function updateMonitorAvailability(){
+  updateLiveBadge();
   var btn = document.getElementById("monitorOpenBtn");
   var label = document.getElementById("monitorBtnLabel");
   var kinds = screenPlayers.map(function(sp){ return sp ? sp.stateKind : "pre"; });
