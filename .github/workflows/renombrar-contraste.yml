@@ -1,5 +1,8 @@
 name: Renombrar contraste
-on: workflow_dispatch
+on:
+  push:
+    branches: [contraste-noticias]
+    paths: [".github/workflows/renombrar-contraste.yml"]
 permissions:
   contents: write
 jobs:
