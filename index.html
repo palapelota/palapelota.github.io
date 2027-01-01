@@ -1112,6 +1112,7 @@ body.monitor-mode .eliminated-card{display:none}
       <span class="rec-dot" aria-hidden="true"></span>
     </button>
   </div>
+  <div id="panelNotice" hidden style="background:#ce1126;color:#fff;border-radius:12px;padding:12px 16px;margin:12px 0;font-weight:700"></div>
   <section class="screens" id="screens" aria-label="Pantallas de los partidos"></section>
   <section class="eliminated-card" id="eliminatedCard" aria-label="Hasta la próxima: los equipos eliminados" hidden></section>
 
@@ -4316,6 +4317,56 @@ document.addEventListener("keydown", function(e){
     closeMonitor();
   }
 });
+</script>
+
+
+<script>
+/* Configuración del panel de administración (Cloudflare).
+   Si no responde en 1,5 s, la página se queda con lo incrustado:
+   nunca en blanco, nunca 404. Recarga manual, como siempre. */
+(function(){
+  var CONFIG_URL = "https://palapelota-panel.omarlaydeker.workers.dev/config";
+  if (CONFIG_URL.indexOf("http") !== 0) return;
+  var ctrl = ("AbortController" in window) ? new AbortController() : null;
+  var timer = setTimeout(function(){ if (ctrl) ctrl.abort(); }, 1500);
+  fetch(CONFIG_URL, ctrl ? {signal: ctrl.signal} : {})
+    .then(function(r){ if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(function(cfg){
+      clearTimeout(timer);
+      if (!cfg || typeof cfg !== "object") return;
+      window.panelConfig = cfg;
+      if (cfg.news && cfg.news.date && Array.isArray(cfg.news.items)) NEWS = cfg.news;
+      if (cfg.eliminatedCard && ("image" in cfg.eliminatedCard))
+        ELIMINATED_CARD = cfg.eliminatedCard.image ? cfg.eliminatedCard : null;
+      if (cfg.screens && cfg.screens.date && Array.isArray(cfg.screens.games)){
+        var games = cfg.screens.games.filter(function(g){ return g.enabled !== false; });
+        var found = false;
+        for (var i = 0; i < SCHEDULE.length; i++){
+          if (SCHEDULE[i].date === cfg.screens.date){
+            SCHEDULE[i].games = games; found = true; break;
+          }
+        }
+        if (!found) SCHEDULE.push({date: cfg.screens.date, games: games});
+        if (currentDay && cfg.screens.date >= TODAY)
+          currentDay = {date: cfg.screens.date, games: games};
+      }
+      var notice = document.getElementById("panelNotice");
+      if (notice && cfg.notice && cfg.notice.enabled && cfg.notice.text){
+        notice.textContent = cfg.notice.text; notice.hidden = false;
+      }
+      buildScreens(currentDay);
+      if (typeof renderNoticias === "function") renderNoticias();
+      if (cfg.pause && cfg.pause.enabled){
+        var hero = document.querySelector(".pause-hero");
+        if (hero){
+          var h3 = hero.querySelector("h3"), p = hero.querySelector("p:not(.lp-kicker)");
+          if (h3 && cfg.pause.title) h3.textContent = cfg.pause.title;
+          if (p && cfg.pause.line) p.textContent = cfg.pause.line;
+        }
+      }
+    })
+    .catch(function(){ clearTimeout(timer); /* respaldo incrustado */ });
+})();
 </script>
 
 <!-- Contador de fanáticos viendo ahora: presencia en vivo con
