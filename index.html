@@ -1495,6 +1495,12 @@ function refreshEliminatedCard(mode){
 var NEWS = {
   date:"2027-01-01",
   items:[
+    { tag:"Noticias", team:"licey", title:"Contrataciones: Licey suma dos brazos, según reportes",
+      text:"El Licey contrató al abridor derecho Ross Carver, de 27 años y recta de 97 mph, y al relevista zurdo puertorriqueño Eduardo Rivera, con experiencia en Boston y recta de 99-100 mph, según reportó Mike Rodríguez este viernes 1 de enero. El club aún no lo anuncia oficialmente." },
+    { tag:"Noticias", team:"aguilas", title:"Águilas y Escogido refuerzan el pitcheo desde Magallanes",
+      text:"Las Águilas contrataron al derecho venezolano Williander Moreno, procedente de los Navegantes del Magallanes, según reportó The Postdom este viernes 1 de enero. El Escogido sumó al relevista venezolano José Ruiz, también de Magallanes, según reportó el periodista Jesús Ponte el jueves 31 de diciembre vía BeisbolPlay. Ninguno de los dos clubes lo ha anunciado oficialmente todavía." },
+    { tag:"Noticias", team:"escogido", title:"Integraciones del fin de semana: Vallimont y Sanó",
+      text:"Confirmado por sus clubes: Chris Vallimont se integra al Escogido este sábado 2 de enero, según anunció el dirigente Ramón Santiago. Y Miguel Sanó tiene pautado debutar el domingo 3 con las Estrellas en Santiago, según el gerente Ángel Ovalles y el dirigente Héctor Borg el 30 de diciembre; si no se siente bien, pasaría al lunes 4." },
     { tag:"Tabla", title:"Tabla: dos líderes, Licey 0-4 abajo",
       text:"Tabla tras la cuarta jornada: Águilas y Estrellas 3-1 en la cima, Escogido 2-2 y Licey 0-4 solo abajo. Quedan 14 juegos por equipo y solo hay dos boletos a la Serie Final." },
     { tag:"Escenario", team:"licey", title:"Licey necesita 9 de 14 para acercarse",
@@ -4322,14 +4328,21 @@ document.addEventListener("keydown", function(e){
 
 <script>
 /* Configuración del panel de administración (Cloudflare).
-   Si no responde en 1,5 s, la página se queda con lo incrustado:
+   Si no responde en 8 s, la página se queda con lo incrustado:
    nunca en blanco, nunca 404. Recarga manual, como siempre. */
 (function(){
   var CONFIG_URL = "https://palapelota-panel.omarlaydeker.workers.dev/config";
   if (CONFIG_URL.indexOf("http") !== 0) return;
+  function loadConfig(retriesLeft){
   var ctrl = ("AbortController" in window) ? new AbortController() : null;
-  var timer = setTimeout(function(){ if (ctrl) ctrl.abort(); }, 1500);
-  fetch(CONFIG_URL, ctrl ? {signal: ctrl.signal} : {})
+  /* 8 s, no 1,5: en el celular la primera conexión a workers.dev
+     (DNS+TLS en frío, página pesada) pasaba de 1,5 s y la página se
+     quedaba en silencio con el respaldo viejo. La página ya se ve
+     con lo incrustado; aplicar tarde es seguro. Un reintento más. */
+  var timer = setTimeout(function(){ if (ctrl) ctrl.abort(); }, 8000);
+  var fetchOpts = {cache: "no-store"};
+  if (ctrl) fetchOpts.signal = ctrl.signal;
+  fetch(CONFIG_URL, fetchOpts)
     .then(function(r){ if (!r.ok) throw new Error(r.status); return r.json(); })
     .then(function(cfg){
       clearTimeout(timer);
@@ -4354,8 +4367,10 @@ document.addEventListener("keydown", function(e){
       if (notice && cfg.notice && cfg.notice.enabled && cfg.notice.text){
         notice.textContent = cfg.notice.text; notice.hidden = false;
       }
-      buildScreens(currentDay);
-      if (typeof renderNoticias === "function") renderNoticias();
+      /* Noticias primero y cada parte por su cuenta: si las
+         pantallas fallan, las noticias del panel igual se ven. */
+      try { if (typeof renderNoticias === "function") renderNoticias(); } catch(e){}
+      try { buildScreens(currentDay); } catch(e){}
       if (cfg.pause && cfg.pause.enabled){
         var hero = document.querySelector(".pause-hero");
         if (hero){
@@ -4365,7 +4380,13 @@ document.addEventListener("keydown", function(e){
         }
       }
     })
-    .catch(function(){ clearTimeout(timer); /* respaldo incrustado */ });
+    .catch(function(){
+      clearTimeout(timer);
+      if (retriesLeft > 0) setTimeout(function(){ loadConfig(retriesLeft - 1); }, 1500);
+      /* si no, respaldo incrustado */
+    });
+  }
+  loadConfig(1);
 })();
 </script>
 
